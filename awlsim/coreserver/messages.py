@@ -1814,8 +1814,6 @@ class AwlSimMessageTransceiver(object):
 		self.peerInfoString = peerInfoString
 		self.__isTCP = sock.family in (socket.AF_INET, socket.AF_INET6) and\
 			       sock.type == socket.SOCK_STREAM
-		self.__haveCork = hasattr(socket, "TCP_CORK")
-		self.__haveCork = False #XXX disabled
 
 		self.__debugEnabled = Logging.getLogLevel() >= Logging.LOG_VERBOSE
 		self.__debugTime = monotonic_time()
@@ -1842,12 +1840,6 @@ class AwlSimMessageTransceiver(object):
 			self.sock.setsockopt(socket.SOL_SOCKET,
 					     socket.SO_OOBINLINE,
 					     1)
-			SO_PRIORITY = getattr(socket, "SO_PRIORITY",
-					      12 if (osIsPosix and isPy2Compat) else None)
-			if SO_PRIORITY is not None:
-				self.sock.setsockopt(socket.SOL_SOCKET,
-						     SO_PRIORITY,
-						     6)
 			self.setTxBufSize(self.DEFAULT_TX_BUF_SIZE)
 			self.setRxBufSize(self.DEFAULT_RX_BUF_SIZE)
 			if self.__isTCP:

@@ -447,12 +447,6 @@ class GuiAwlSimClient(GuiAwlSimClient_LowLevel):
 				self.__stopCoreMessageHandler()
 		except MaintenanceRequest as e:
 			self.handleMaintenance(e)
-		except Exception:
-			with suppressAllExc:
-				self.setRunState(False)
-			with suppressAllExc:
-				self.shutdown()
-			handleFatalException(self.__mainWindow)
 
 	def __startCoreMessageHandler(self):
 		self.__stopCoreMessageHandler()
@@ -463,11 +457,11 @@ class GuiAwlSimClient(GuiAwlSimClient_LowLevel):
 			inRunMode = self.getRunState()
 
 		# Start the main message fetcher.
-		self.__coreMsgTimer.start(0 if inRunMode else 50)
+		self.__coreMsgTimer.start(50)
 
 		# Start the periodic core work handler.
 		self.__periodicCoreWork()
-		self.__corePeriodicTimer.start(1000 if inRunMode else 300)
+		self.__corePeriodicTimer.start(300)
 
 	def __stopCoreMessageHandler(self):
 		# Stop the periodic core work handler.
@@ -504,12 +498,6 @@ class GuiAwlSimClient(GuiAwlSimClient_LowLevel):
 				self.__stopCoreMessageHandler()
 		except MaintenanceRequest as e:
 			self.handleMaintenance(e)
-		except Exception:
-			with suppressAllExc:
-				self.setRunState(False)
-			with suppressAllExc:
-				self.shutdown()
-			handleFatalException(self.__mainWindow)
 
 	def handleMaintenance(self, maintRequest):
 		"""Handle a maintenance request exception.

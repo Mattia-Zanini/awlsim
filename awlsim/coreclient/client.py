@@ -117,8 +117,6 @@ class AwlSimClient(object):
 
 		actualListenPort = None
 		for port in toList(listenPort):
-			if not netPortIsUnused(listenHost, port):
-				continue
 			if serverExecutable:
 				for serverExe in toList(serverExecutable):
 					if not findExecutable(serverExe):

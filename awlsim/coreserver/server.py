@@ -658,15 +658,6 @@ class AwlSimServer(object): #+cdef
 		rlist.extend(client.transceiver.sock for client in self.__clients)
 		self.__selectRlist = rlist
 
-#		FD_ZERO(&self.__select_fdset)						#@cy-posix
-#		FD_SET(self.__socketFileno, &self.__select_fdset)			#@cy-posix
-#		self.__select_fdset_size = self.__socketFileno				#@cy-posix
-#		for client in self.__clients:						#@cy-posix
-#			FD_SET(client.fileno, &self.__select_fdset)			#@cy-posix
-#			self.__select_fdset_size = max(self.__select_fdset_size,	#@cy-posix
-#						       client.fileno)			#@cy-posix
-#		self.__select_fdset_size += 1						#@cy-posix
-
 	def __sendCpuDump(self, constrained=True):
 		dumpText = self.__sim.cpu.dump(withTime=self.__running)
 		if not dumpText:
@@ -1463,51 +1454,6 @@ class AwlSimServer(object): #+cdef
 			self.__selectException()
 		self.__handleSocketComm(rlist)
 
-		# Check again to receive more data (with a small timeout).
-		while True:
-			try:
-				rlist, wlist, xlist = __select(self.__selectRlist,
-							       self.__emptyList,
-							       self.__emptyList, 0.01)
-				if not rlist:
-					return
-			except __Exception:
-				self.__selectException()
-			self.__handleSocketComm(rlist)
-
-	# Optimized version of __handleCommunication()
-	# that calls posix select directly.
-#	cdef __handleCommunicationPosix(self):				#@cy-posix
-#		cdef fd_set rfds					#@cy-posix
-#		cdef int ret						#@cy-posix
-#		cdef timeval timeout					#@cy-posix
-#		cdef list rlist						#@cy-posix
-#									#@cy-posix
-#		timeout.tv_sec = 0					#@cy-posix
-#		timeout.tv_usec = 0					#@cy-posix
-#		while True:						#@cy-posix
-#			rfds = self.__select_fdset			#@cy-posix
-#			ret = select(self.__select_fdset_size,		#@cy-posix
-#				     &rfds, NULL, NULL,			#@cy-posix
-#				     &timeout)				#@cy-posix
-#			if likely(ret == 0):				#@cy-posix
-#				return					#@cy-posix
-#			if ret < 0:					#@cy-posix
-#				self.__selectException()		#@cy-posix
-#				return					#@cy-posix
-#			rlist = [ client.socket				#@cy-posix
-#				for client in self.__clients		#@cy-posix
-#				if FD_ISSET(client.fileno, &rfds)	#@cy-posix
-#			]						#@cy-posix
-#			if FD_ISSET(self.__socketFileno, &rfds):	#@cy-posix
-#				rlist.append(self.__socket)		#@cy-posix
-#			self.__handleSocketComm(rlist)			#@cy-posix
-#									#@cy-posix
-#			# Check again to receive more data		#@cy-posix
-#			# (with a small timeout).			#@cy-posix
-#			timeout.tv_sec = 0				#@cy-posix
-#			timeout.tv_usec = 10000				#@cy-posix
-
 	def __handleCommunicationBlocking(self):
 		handleComm = False
 		try:
@@ -1535,7 +1481,7 @@ class AwlSimServer(object): #+cdef
 			if client.repetitionPeriod < 0.0:
 				# One shot mem read request.
 				memReadRequestMsg = client.memReadRequestMsg
-				self.memReadRequestMsg = None
+				client.memReadRequestMsg = None
 			else:
 				# Repetitive mem read request.
 				now = monotonic_time()

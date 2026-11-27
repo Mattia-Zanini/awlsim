@@ -229,7 +229,12 @@ class AwlSimClient(object):
 				except _SocketErrors as e:
 					if (excErrno(e) == errno.ECONNREFUSED or
 					    excErrno(e) == errno.ENOENT):
+						# BSD/macOS: retrying connect() on a socket
+						# whose connect() failed returns EISCONN.
+						with suppressAllExc:
+							sock.close()
 						self.sleep(0.1)
+						sock = socket.socket(family, socktype)
 						continue
 					if isJython and\
 					   e.strerror.endswith("java.nio.channels.CancelledKeyException"):

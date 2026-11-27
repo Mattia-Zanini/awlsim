@@ -1814,6 +1814,7 @@ class AwlSimMessageTransceiver(object):
 		self.peerInfoString = peerInfoString
 		self.__isTCP = sock.family in (socket.AF_INET, socket.AF_INET6) and\
 			       sock.type == socket.SOCK_STREAM
+		self.__haveCork = False # cork support removed; txCork() is a no-op
 
 		self.__debugEnabled = Logging.getLogLevel() >= Logging.LOG_VERBOSE
 		self.__debugTime = monotonic_time()

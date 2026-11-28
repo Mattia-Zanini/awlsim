@@ -726,6 +726,13 @@ class ProjectTreeModel(QAbstractItemModel):
 	def __reset(self, project=None):
 		if not project:
 			project = Project(None) # Empty project
+			project.setAwlSources([
+				AwlSource.fromBytes(name="Main",
+					sourceBytes=b"ORGANIZATION_BLOCK OB 1\n"
+						    b"BEGIN\n"
+						    b"\n"
+						    b"END_ORGANIZATION_BLOCK\n"),
+			])
 		self.__project = project
 		loadGlobalGuiSettings(self.__project.getGuiSettings())
 		self.__setProjectNeedRefresh()

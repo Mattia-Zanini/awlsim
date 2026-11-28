@@ -84,6 +84,7 @@ class GuiConfigWidget(QWidget):
 
 	def __openEditFontDialog(self):
 		dlg = QFontDialog(self.__editFont, self)
+		dlg.setOption(QFontDialog.FontDialogOption.DontUseNativeDialog)
 		dlg.setWindowTitle("Editor font")
 		if dlg.exec():
 			font = dlg.selectedFont()

@@ -83,10 +83,15 @@ class GuiConfigWidget(QWidget):
 		self.editFontLabel.setFont(self.__editFont)
 
 	def __openEditFontDialog(self):
-		font, ok = QFontDialog.getFont(self.__editFont, self, "Editor font")
-		if ok:
+		dlg = QFontDialog(self.__editFont, self, "Editor font")
+		if dlg.exec():
+			font = dlg.selectedFont()
+			printVerbose("GUI: font applied: family=%s size=%d" % (
+				font.family(), font.pointSize()))
 			self.__editFont = font
 			self.__updateEditFontLabel()
+		else:
+			printVerbose("GUI: font dialog cancelled by user")
 
 	def loadFromProject(self, project):
 		guiSettings = project.getGuiSettings()

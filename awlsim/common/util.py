@@ -154,6 +154,14 @@ class Logging(object):
 		if cls.loglevel >= cls.LOG_ERROR:
 			cls.__print(sys.stderr, text)
 
+with contextlib.suppress(ValueError, TypeError):
+	if os.environ.get("AWLSIM_VERBOSE", "").lower() in ("1", "true", "yes"):
+		Logging.loglevel = Logging.LOG_VERBOSE
+	elif os.environ.get("AWLSIM_DEBUG", "").lower() in ("1", "true", "yes"):
+		Logging.loglevel = Logging.LOG_DEBUG
+	elif "AWLSIM_LOGLEVEL" in os.environ:
+		Logging.loglevel = int(os.environ["AWLSIM_LOGLEVEL"])
+
 def printDebug(text): #@nocov
 	Logging.printDebug(text)
 

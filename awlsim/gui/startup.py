@@ -58,7 +58,7 @@ def usage():
 qapp = QApplication(sys.argv)
 
 opt_awlSource = None
-opt_loglevel = Logging.LOG_INFO
+opt_loglevel = Logging.loglevel
 
 try:
 	(opts, args) = getopt.getopt(sys.argv[1:],

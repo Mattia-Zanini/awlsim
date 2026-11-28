@@ -245,6 +245,11 @@ class AwlSimServer(object): #+cdef
 			retval = ExitCodes.EXIT_ERR_SIM
 		except KeyboardInterrupt:
 			print("AwlSimServer: Interrupted.")
+		except Exception as e:
+			import traceback
+			printError("AwlSimServer: Fatal unhandled exception:\n%s" %
+				   traceback.format_exc())
+			retval = ExitCodes.EXIT_ERR_SIM
 		finally:
 			if server:
 				server.shutdown()
@@ -1038,6 +1043,7 @@ class AwlSimServer(object): #+cdef
 
 	def __rx_RUNSTATE(self, client, msg):
 		printDebug("Received message: RUNSTATE %d" % msg.runState)
+		printVerbose("Received RUNSTATE request: state=%d" % msg.runState)
 		status = AwlSimMessage_REPLY.STAT_OK
 		if msg.runState == msg.STATE_STOP:
 			self.setRunState(self.STATE_STOP)
@@ -1072,6 +1078,9 @@ class AwlSimServer(object): #+cdef
 
 	def __rx_AWLSRC(self, client, msg):
 		printDebug("Received message: AWLSRC")
+		printVerbose("Received AWL source '%s' (hash %s)" % (
+			getattr(msg.source, "name", "?"),
+			getattr(msg.source, "identHashStr", "?")))
 		status = AwlSimMessage_REPLY.STAT_OK
 		self.loadAwlSource(msg.source)
 		client.transceiver.send(AwlSimMessage_REPLY.make(msg, status))
@@ -1085,18 +1094,23 @@ class AwlSimServer(object): #+cdef
 
 	def __rx_SYMTABSRC(self, client, msg):
 		printDebug("Received message: SYMTABSRC")
+		printVerbose("Received symbol table '%s' (hash %s)" % (
+			getattr(msg.source, "name", "?"),
+			getattr(msg.source, "identHashStr", "?")))
 		status = AwlSimMessage_REPLY.STAT_OK
 		self.loadSymTabSource(msg.source)
 		client.transceiver.send(AwlSimMessage_REPLY.make(msg, status))
 
 	def __rx_HWMOD(self, client, msg):
 		printDebug("Received message: HWMOD")
+		printVerbose("Received HW module '%s'" % str(msg.hwmodDesc))
 		status = AwlSimMessage_REPLY.STAT_OK
 		self.loadHardwareModule(msg.hwmodDesc)
 		client.transceiver.send(AwlSimMessage_REPLY.make(msg, status))
 
 	def __rx_LIBSEL(self, client, msg):
 		printDebug("Received message: LIBSEL")
+		printVerbose("Received library selection '%s'" % str(msg.libSelection))
 		status = AwlSimMessage_REPLY.STAT_OK
 		self.loadLibraryBlock(msg.libSelection)
 		client.transceiver.send(AwlSimMessage_REPLY.make(msg, status))
@@ -1110,6 +1124,9 @@ class AwlSimServer(object): #+cdef
 
 	def __rx_FUPSRC(self, client, msg):
 		printDebug("Received message: FUPSRC")
+		printVerbose("Received FUP source '%s' (hash %s)" % (
+			getattr(msg.source, "name", "?"),
+			getattr(msg.source, "identHashStr", "?")))
 		status = AwlSimMessage_REPLY.STAT_OK
 		self.loadFupSource(msg.source)
 		client.transceiver.send(AwlSimMessage_REPLY.make(msg, status))
@@ -1123,18 +1140,24 @@ class AwlSimServer(object): #+cdef
 
 	def __rx_KOPSRC(self, client, msg):
 		printDebug("Received message: KOPSRC")
+		printVerbose("Received KOP source '%s' (hash %s)" % (
+			getattr(msg.source, "name", "?"),
+			getattr(msg.source, "identHashStr", "?")))
 		status = AwlSimMessage_REPLY.STAT_OK
 		self.loadKopSource(msg.source)
 		client.transceiver.send(AwlSimMessage_REPLY.make(msg, status))
 
 	def __rx_BUILD(self, client, msg):
 		printDebug("Received message: BUILD")
+		printVerbose("Building PLC program...")
 		status = AwlSimMessage_REPLY.STAT_OK
 		self.__sim.build()
+		printVerbose("PLC program build OK.")
 		client.transceiver.send(AwlSimMessage_REPLY.make(msg, status))
 
 	def __rx_REMOVESRC(self, client, msg):
 		printDebug("Received message: REMOVESRC")
+		printVerbose("Removing source hash %s" % str(msg.identHash))
 		status = AwlSimMessage_REPLY.STAT_OK
 		if not self.removeSource(msg.identHash):
 			status = AwlSimMessage_REPLY.STAT_FAIL
@@ -1142,12 +1165,14 @@ class AwlSimServer(object): #+cdef
 
 	def __rx_REMOVEBLK(self, client, msg):
 		printDebug("Received message: REMOVEBLK")
+		printVerbose("Removing block %s" % str(msg.blockInfo))
 		status = AwlSimMessage_REPLY.STAT_OK
 		self.__sim.removeBlock(msg.blockInfo)
 		client.transceiver.send(AwlSimMessage_REPLY.make(msg, status))
 
 	def __rx_OPT(self, client, msg):
 		printDebug("Received message: OPT %s" % msg.name)
+		printVerbose("Received OPT %s = %s" % (msg.name, str(msg.value)))
 		status = AwlSimMessage_REPLY.STAT_OK
 
 		if msg.name == "loglevel":
@@ -1203,6 +1228,8 @@ class AwlSimServer(object): #+cdef
 
 	def __rx_REQ_MEMORY(self, client, msg):
 		printDebug("Received message: REQ_MEMORY")
+		printVerbose("Received REQ_MEMORY: %d area(s), repetition period=%.3fs" % (
+			len(msg.memAreas), msg.repetitionPeriod))
 		client.memReadRequestMsg = AwlSimMessage_MEMORY(0, msg.memAreas)
 		client.repetitionPeriod = msg.repetitionPeriod
 		client.nextRepTime = monotonic_time()
@@ -1213,6 +1240,7 @@ class AwlSimServer(object): #+cdef
 
 	def __rx_MEMORY(self, client, msg):
 		printDebug("Received message: MEMORY")
+		printVerbose("Received MEMORY write: %d area(s)" % len(msg.memAreas))
 		cpu = self.__sim.cpu
 		status = AwlSimMessage_REPLY.STAT_OK
 		for memArea in msg.memAreas:
@@ -1423,6 +1451,7 @@ class AwlSimServer(object): #+cdef
 			handler, flags = self.__msgRxHandlers[msg.msgId]
 			handler(self, client, msg)
 		except AwlSimError as e:
+			printVerbose("Client comm AwlSimError: %s" % e.getMessage())
 			if not (flags & self.RXFLG_EXFATAL):
 				# Just report this nonfatal exception.
 				e.setReportOnlyFlag(True)

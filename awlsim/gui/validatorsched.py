@@ -102,8 +102,11 @@ class GuiValidatorSched(QObject):
 			return
 		running, exception = validator.getState()
 		if not running:
-			printVerbose("Finished asynchronous validation: %s" % (
-				     "Not Ok" if exception else "Ok"))
+			if exception:
+				msg = getattr(exception, "getReport", lambda: str(exception))()
+				printVerbose("Finished asynchronous validation: Not Ok (%s)" % msg)
+			else:
+				printVerbose("Finished asynchronous validation: Ok")
 		self.haveValidationResult.emit(exception)
 		if running:
 			self.__pollTimer.start()
@@ -123,9 +126,12 @@ class GuiValidatorSched(QObject):
 						   sleepFunc=sleepWithEventLoop)
 		if exception is self.TIMEOUT:
 			printVerbose("Synchronous validation timeout.")
+		elif exception:
+			msg = getattr(exception, "getReport", lambda: str(exception))()
+			printVerbose("Finished synchronous validation: Not Ok (%s)" % msg)
+			self.haveValidationResult.emit(exception)
 		else:
-			printVerbose("Finished synchronous validation: %s" % (
-				     "Not Ok" if exception else "Ok"))
+			printVerbose("Finished synchronous validation: Ok")
 			self.haveValidationResult.emit(exception)
 
 		return exception

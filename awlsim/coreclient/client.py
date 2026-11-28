@@ -120,7 +120,10 @@ class AwlSimClient(object):
 			if serverExecutable:
 				for serverExe in toList(serverExecutable):
 					if not findExecutable(serverExe):
+						printVerbose("spawnServer: executable '%s' not found, skipping" % serverExe)
 						continue
+					printVerbose("spawnServer: trying executable '%s' on %s:%d" % (
+						serverExe, listenHost, port))
 					try:
 						self.serverProcess = AwlSimServer.start(
 							listenHost=listenHost,
@@ -130,10 +133,14 @@ class AwlSimClient(object):
 							projectFile=projectFile,
 							projectWriteBack=projectWriteBack)
 					except AwlSimError as e:
+						printVerbose("spawnServer: executable '%s' on %s:%d failed: %s" % (
+							serverExe, listenHost, port, str(e)))
 						if not isiterable(listenPort):
 							raise e
 					else:
 						actualListenPort = port
+						printVerbose("spawnServer: started server on %s:%d" % (
+							listenHost, actualListenPort))
 					break
 				else:
 					raise AwlSimError("Unable to fork any of the supplied "
@@ -144,7 +151,10 @@ class AwlSimClient(object):
 					interpreter = sys.executable
 				for interp in toList(interpreter):
 					if not findExecutable(interp):
+						printVerbose("spawnServer: interpreter '%s' not found, skipping" % interp)
 						continue
+					printVerbose("spawnServer: trying interpreter '%s' on %s:%d" % (
+						interp, listenHost, port))
 					try:
 						self.serverProcess=AwlSimServer.start(
 							listenHost=listenHost,
@@ -154,10 +164,14 @@ class AwlSimClient(object):
 							projectFile=projectFile,
 							projectWriteBack=projectWriteBack)
 					except AwlSimError as e:
+						printVerbose("spawnServer: interpreter '%s' on %s:%d failed: %s" % (
+							interp, listenHost, port, str(e)))
 						if not isiterable(listenPort):
 							raise e
 					else:
 						actualListenPort = port
+						printVerbose("spawnServer: started server on %s:%d" % (
+							listenHost, actualListenPort))
 					break
 				else:
 					raise AwlSimError("Unable to fork an awlsim core server with "
@@ -229,6 +243,8 @@ class AwlSimClient(object):
 					    excErrno(e) == errno.ENOENT):
 						# BSD/macOS: retrying connect() on a socket
 						# whose connect() failed returns EISCONN.
+						printVerbose("connectToServer: connect to %s failed (%s), retrying..." % (
+							readableSockaddr, str(e)))
 						with suppressAllExc:
 							sock.close()
 						self.sleep(0.1)
@@ -471,6 +487,7 @@ class AwlSimClient(object):
 	def reset(self):
 		if not self.__transceiver:
 			return False
+		printVerbose("reset: resetting CPU")
 		msg = AwlSimMessage_RESET()
 		status = self.__sendAndWaitFor_REPLY(msg,
 			ignoreMaintenanceRequests = True)
@@ -481,6 +498,7 @@ class AwlSimClient(object):
 	def setRunState(self, run=True):
 		if not self.__transceiver:
 			return False
+		printVerbose("setRunState: run=%s" % run)
 		if run:
 			runState = AwlSimMessage_RUNSTATE.STATE_RUN
 		else:
@@ -519,6 +537,9 @@ class AwlSimClient(object):
 	def loadAwlSource(self, awlSource):
 		if not self.__transceiver:
 			return False
+		printVerbose("loadAwlSource: name='%s' hash=%s" % (
+			getattr(awlSource, "name", "?"),
+			getattr(awlSource, "identHashStr", "?")))
 		msg = AwlSimMessage_AWLSRC(awlSource)
 		self.__transceiver.txCork(True)
 		try:
@@ -532,6 +553,9 @@ class AwlSimClient(object):
 	def loadFupSource(self, fupSource):
 		if not self.__transceiver:
 			return False
+		printVerbose("loadFupSource: name='%s' hash=%s" % (
+			getattr(fupSource, "name", "?"),
+			getattr(fupSource, "identHashStr", "?")))
 		msg = AwlSimMessage_FUPSRC(fupSource)
 		self.__transceiver.txCork(True)
 		try:
@@ -545,6 +569,9 @@ class AwlSimClient(object):
 	def loadKopSource(self, kopSource):
 		if not self.__transceiver:
 			return False
+		printVerbose("loadKopSource: name='%s' hash=%s" % (
+			getattr(kopSource, "name", "?"),
+			getattr(kopSource, "identHashStr", "?")))
 		msg = AwlSimMessage_KOPSRC(kopSource)
 		self.__transceiver.txCork(True)
 		try:
@@ -583,6 +610,9 @@ class AwlSimClient(object):
 	def loadSymTabSource(self, symTabSource):
 		if not self.__transceiver:
 			return False
+		printVerbose("loadSymTabSource: name='%s' hash=%s" % (
+			getattr(symTabSource, "name", "?"),
+			getattr(symTabSource, "identHashStr", "?")))
 		msg = AwlSimMessage_SYMTABSRC(symTabSource)
 		self.__transceiver.txCork(True)
 		try:
@@ -613,6 +643,7 @@ class AwlSimClient(object):
 	def loadHardwareModule(self, hwmodDesc):
 		if not self.__transceiver:
 			return False
+		printVerbose("loadHardwareModule: desc=%s" % str(hwmodDesc))
 		msg = AwlSimMessage_HWMOD(hwmodDesc)
 		status = self.__sendAndWaitFor_REPLY(msg)
 		if status != AwlSimMessage_REPLY.STAT_OK:
@@ -626,6 +657,7 @@ class AwlSimClient(object):
 	def build(self):
 		if not self.__transceiver:
 			return False
+		printVerbose("build: building sources")
 		msg = AwlSimMessage_BUILD()
 		status = self.__sendAndWaitFor_REPLY(msg)
 		if status != AwlSimMessage_REPLY.STAT_OK:
@@ -635,6 +667,7 @@ class AwlSimClient(object):
 	def removeSource(self, identHash):
 		if not self.__transceiver:
 			return False
+		printVerbose("removeSource: hash=%s" % str(identHash))
 		msg = AwlSimMessage_REMOVESRC(identHash)
 		status = self.__sendAndWaitFor_REPLY(msg)
 		if status != AwlSimMessage_REPLY.STAT_OK:
@@ -644,6 +677,7 @@ class AwlSimClient(object):
 	def removeBlock(self, blockInfo):
 		if not self.__transceiver:
 			return False
+		printVerbose("removeBlock: block=%s" % str(blockInfo))
 		msg = AwlSimMessage_REMOVEBLK(blockInfo)
 		status = self.__sendAndWaitFor_REPLY(msg)
 		if status != AwlSimMessage_REPLY.STAT_OK:
@@ -789,6 +823,10 @@ class AwlSimClient(object):
 			loadFup=True, loadKop=True):
 		"""Load selected settings and sources from project.
 		"""
+		printVerbose("loadProject: cpuSpecs=%s cpuConf=%s hwMods=%s symTabs=%s "
+			"libSels=%s sources=%s fup=%s kop=%s" % (
+			loadCpuSpecs, loadCpuConf, loadHwMods, loadSymTabs,
+			loadLibSelections, loadSources, loadFup, loadKop))
 		if loadCpuSpecs:
 			self.setCpuSpecs(project.getCpuSpecs())
 		if loadCpuConf:

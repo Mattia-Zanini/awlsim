@@ -552,6 +552,7 @@ class GuiAwlSimClient(GuiAwlSimClient_LowLevel):
 	def action_goOnline(self):
 		"""Connect to a core server.
 		"""
+		printVerbose("GUI: action_goOnline")
 		if self.__actionGoOnlineBlocked:
 			return True
 		with self.__actionGoOnlineBlocked:
@@ -614,6 +615,7 @@ class GuiAwlSimClient(GuiAwlSimClient_LowLevel):
 	def action_goOffline(self):
 		"""Disconnect from the core server.
 		"""
+		printVerbose("GUI: action_goOffline")
 		if self.__actionGoOfflineBlocked:
 			return True
 		with self.__actionGoOfflineBlocked:
@@ -634,6 +636,7 @@ class GuiAwlSimClient(GuiAwlSimClient_LowLevel):
 
 	# Reset/clear the CPU and upload all sources.
 	def action_download(self):
+		printVerbose("GUI: action_download")
 		if self.__actionDownloadBlocked:
 			return True
 		with self.__actionDownloadBlocked:
@@ -781,6 +784,7 @@ class GuiAwlSimClient(GuiAwlSimClient_LowLevel):
 	def action_resetCpu(self):
 		"""Reset the CPU.
 		"""
+		printVerbose("GUI: action_resetCpu")
 		if self.__actionResetCpuBlocked:
 			return True
 		with self.__actionResetCpuBlocked:
@@ -811,6 +815,7 @@ class GuiAwlSimClient(GuiAwlSimClient_LowLevel):
 			return True
 
 	def action_goRun(self):
+		printVerbose("GUI: action_goRun")
 		if self.__actionGoRunBlocked:
 			return True
 		with self.__actionGoRunBlocked:
@@ -843,6 +848,7 @@ class GuiAwlSimClient(GuiAwlSimClient_LowLevel):
 			return True
 
 	def action_goStop(self):
+		printVerbose("GUI: action_goStop")
 		if self.__actionGoStopBlocked:
 			return True
 		with self.__actionGoStopBlocked:

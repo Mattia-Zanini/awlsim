@@ -69,43 +69,68 @@ class CpuWidget(QWidget):
 	def __stateMdiWindowClosed(self, mdiWin):
 		QTimer.singleShot(0, self.__uploadMemReadAreas)
 
+	def __ensureDockVisible(self):
+		with suppressAllExc:
+			dock = self.mainWidget.mainWindow.cpuDockWidget
+			if not dock.isVisible():
+				dock.setVisible(True)
+				dock.raise_()
+
 	def newWin_CPU(self):
+		self.__ensureDockVisible()
+		printVerbose("GUI: Opened inspection window: CPU overview")
 		win = State_CPU(self.getSimClient())
 		self.stateMdi.addCpuStateWindow(win)
 
 	def newWin_DB(self):
+		self.__ensureDockVisible()
+		printVerbose("GUI: Opened inspection window: Data block (DB)")
 		win = State_Mem(self.getSimClient(),
 				AbstractDisplayWidget.ADDRSPACE_DB)
 		self.stateMdi.addCpuStateWindow(win)
 
 	def newWin_E(self):
+		self.__ensureDockVisible()
+		printVerbose("GUI: Opened inspection window: Input memory (I/E)")
 		win = State_Mem(self.getSimClient(),
 				AbstractDisplayWidget.ADDRSPACE_E)
 		self.stateMdi.addCpuStateWindow(win)
 
 	def newWin_A(self):
+		self.__ensureDockVisible()
+		printVerbose("GUI: Opened inspection window: Output memory (Q/A)")
 		win = State_Mem(self.getSimClient(),
 				AbstractDisplayWidget.ADDRSPACE_A)
 		self.stateMdi.addCpuStateWindow(win)
 
 	def newWin_M(self):
+		self.__ensureDockVisible()
+		printVerbose("GUI: Opened inspection window: Flag memory (M)")
 		win = State_Mem(self.getSimClient(),
 				AbstractDisplayWidget.ADDRSPACE_M)
 		self.stateMdi.addCpuStateWindow(win)
 
 	def newWin_T(self):
+		self.__ensureDockVisible()
+		printVerbose("GUI: Opened inspection window: Timer (T)")
 		win = State_Timer(self.getSimClient())
 		self.stateMdi.addCpuStateWindow(win)
 
 	def newWin_Z(self):
+		self.__ensureDockVisible()
+		printVerbose("GUI: Opened inspection window: Counter (C/Z)")
 		win = State_Counter(self.getSimClient())
 		self.stateMdi.addCpuStateWindow(win)
 
 	def newWin_LCD(self):
+		self.__ensureDockVisible()
+		printVerbose("GUI: Opened inspection window: LCD")
 		win = State_LCD(self.getSimClient())
 		self.stateMdi.addCpuStateWindow(win)
 
 	def newWin_Blocks(self):
+		self.__ensureDockVisible()
+		printVerbose("GUI: Opened inspection window: Online blocks")
 		win = State_Blocks(self.getSimClient())
 		self.stateMdi.addCpuStateWindow(win)
 
@@ -119,6 +144,8 @@ class CpuWidget(QWidget):
 			memAreas.extend(win.getMemoryAreas())
 			if isinstance(win, State_CPU):
 				wantDump = True
+		printVerbose("GUI: uploadMemReadAreas: requesting %d memory area(s) (CPU dump=%s)" % (
+			len(memAreas), wantDump))
 		try:
 			client.setMemoryReadRequests(memAreas,
 						     repetitionPeriod = 0.1,

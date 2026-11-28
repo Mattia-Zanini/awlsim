@@ -144,6 +144,9 @@ class AwlValidator(object):
 			client.reset()
 		except AwlSimError as e:
 			exception = e
+		except Exception as e:
+			printError("AwlValidator: Unexpected validation failure: %s" % str(e))
+			exception = AwlSimError("Validation failed: %s" % str(e))
 		with self.__lock:
 			if self.__job is None:
 				self.__running = False

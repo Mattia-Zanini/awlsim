@@ -42,6 +42,8 @@ from awlsim.common.profiler import *
 from awlsim.core.datatypes import AwlDataType
 from awlsim.core.symbolparser import SymbolTable, Symbol, SymTabParser
 
+import json
+import os
 import traceback
 import xml.sax.saxutils as saxutils
 
@@ -75,6 +77,53 @@ def getDefaultFixedFont(pointSize=11, bold=False):
 	font.setWeight(QFont.Weight.Normal)
 	font.setBold(bold)
 	return font
+
+# Global GUI settings (JSON file)
+def __getGlobalGuiSettingsFile():
+	configDir = QStandardPaths.writableLocation(
+		QStandardPaths.StandardLocation.AppConfigLocation)
+	return os.path.join(configDir, "gui-settings.json")
+
+def loadGlobalGuiSettings(guiSettings):
+	"""Load the global GUI settings into guiSettings."""
+	path = __getGlobalGuiSettingsFile()
+	try:
+		with open(path, "r") as f:
+			data = json.load(f)
+	except (OSError, ValueError) as e:
+		printVerbose("Global GUI settings not loaded from '%s': %s" % (path, e))
+		return
+	guiSettings.setEditorAutoIndentEn(
+		data.get("editorAutoIndentEn",
+			 guiSettings.getEditorAutoIndentEn()))
+	guiSettings.setEditorPasteIndentEn(
+		data.get("editorPasteIndentEn",
+			 guiSettings.getEditorPasteIndentEn()))
+	guiSettings.setEditorValidationEn(
+		data.get("editorValidationEn",
+			 guiSettings.getEditorValidationEn()))
+	if isinstance(data.get("editorFont"), str):
+		guiSettings.setEditorFont(data["editorFont"])
+	printVerbose("Loaded global GUI settings from '%s'" % path)
+
+def saveGlobalGuiSettings(guiSettings):
+	"""Save the GUI settings to the global JSON file."""
+	path = __getGlobalGuiSettingsFile()
+	data = {
+		"editorAutoIndentEn"	: guiSettings.getEditorAutoIndentEn(),
+		"editorPasteIndentEn"	: guiSettings.getEditorPasteIndentEn(),
+		"editorValidationEn"	: guiSettings.getEditorValidationEn(),
+		"editorFont"		: guiSettings.getEditorFont(),
+	}
+	try:
+		os.makedirs(os.path.dirname(path), exist_ok=True)
+		with open(path, "w") as f:
+			json.dump(data, f, indent=4, sort_keys=True)
+			f.write("\n")
+	except OSError as e:
+		printError("Failed to save global GUI settings to '%s': %s" % (path, e))
+		return
+	printVerbose("Saved global GUI settings to '%s'" % path)
 
 def sleepWithEventLoop(seconds, excludeInput=True):
 	"""Sleep for 'seconds', but run the Qt event loop to refresh the GUI.

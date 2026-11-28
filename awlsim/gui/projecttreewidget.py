@@ -727,6 +727,7 @@ class ProjectTreeModel(QAbstractItemModel):
 		if not project:
 			project = Project(None) # Empty project
 		self.__project = project
+		loadGlobalGuiSettings(self.__project.getGuiSettings())
 		self.__setProjectNeedRefresh()
 		self.__libSelMdiSubWin = None
 		self.__isAdHocProject = False
@@ -747,6 +748,7 @@ class ProjectTreeModel(QAbstractItemModel):
 		self.beginResetModel()
 		try:
 			self.__project = project
+			loadGlobalGuiSettings(project.getGuiSettings())
 
 			# Close all possibly open edit windows.
 			editMdiArea = self.editMdiArea

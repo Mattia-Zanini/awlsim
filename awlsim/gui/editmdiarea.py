@@ -122,6 +122,7 @@ class EditMdiArea(QMdiArea):
 			mdiSubWin.forceClose()
 			del mdiSubWin
 		self._guiSettings = GuiSettings()
+		loadGlobalGuiSettings(self._guiSettings)
 
 	def __handleAwlSimError(self, e):
 		for mdiSubWin in self.subWindowList():
@@ -242,6 +243,7 @@ class EditMdiArea(QMdiArea):
 			return
 		project.getGuiSettings().setEditorFont(font.toString())
 		self.setGuiSettings(project.getGuiSettings())
+		saveGlobalGuiSettings(project.getGuiSettings())
 
 		self.sourceChanged.emit()
 

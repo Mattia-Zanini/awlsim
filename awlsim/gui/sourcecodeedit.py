@@ -27,6 +27,35 @@ from awlsim.gui.finddialog import *
 from awlsim.gui.util import *
 
 
+class AwlCommentHighlighter(QSyntaxHighlighter):
+	"""Highlight // comments in green."""
+
+	def __init__(self, document):
+		QSyntaxHighlighter.__init__(self, document)
+		self.__commentFormat = QTextCharFormat()
+		self.__commentFormat.setForeground(QColor("green"))
+
+	def highlightBlock(self, text):
+		inSingle = inDouble = False
+		parens = 0
+		for i, c in enumerate(text):
+			if c == "'" and not inDouble:
+				inSingle = not inSingle
+			elif c == '"' and not inSingle:
+				inDouble = not inDouble
+			elif inSingle or inDouble:
+				continue
+			elif c == '(':
+				parens += 1
+			elif c == ')':
+				parens = max(0, parens - 1)
+			elif c == '/' and text[i + 1:i + 2] == '/' and not parens:
+				# Same rules as the tokenizer: // outside quotes
+				# and outside parentheses starts a comment.
+				self.setFormat(i, len(text) - i, self.__commentFormat)
+				return
+
+
 class SourceCodeEdit(QPlainTextEdit):
 	# Signal: Change the font size.
 	#         If the parameter is True, increase font size.
@@ -50,6 +79,8 @@ class SourceCodeEdit(QPlainTextEdit):
 
 	def __init__(self, parent=None):
 		QPlainTextEdit.__init__(self, parent)
+
+		self.__commentHighlighter = AwlCommentHighlighter(self.document())
 
 		self.__errLineBrushBg = QBrush(getErrorColor())
 		self.__errLineBrushFg = QBrush(QColor("black"))

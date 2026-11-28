@@ -492,6 +492,9 @@ class EditWidget(SourceCodeEdit):
 			font.fromString(fontString)
 			font.setStyleHint(QFont.StyleHint.Courier)
 		self.__updateFont(font)
+		# Recalculate the margins/geometry for the new font metrics.
+		self.__updateMargins()
+		self.__updateGeo()
 
 	def runStateChanged(self, newState):
 		self.__runState = newState

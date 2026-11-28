@@ -288,17 +288,29 @@ END_DATA_BLOCK
 """
 
 	# Global-DB template
-	__templateGDB = """DATA_BLOCK DB @@NR@@
+	__templateGDB = """// Data types reference:
+// BOOL  (1 bit: TRUE / FALSE)
+// BYTE  (8 bit unsigned: B#16#00 .. B#16#FF / 0 .. 255)
+// CHAR  (8 bit character: 'A')
+// INT   (16 bit signed: -32768 .. 32767)
+// WORD  (16 bit hex/bitpattern: W#16#0000 .. W#16#FFFF)
+// DINT  (32 bit signed: L#-2147483648 .. L#2147483647)
+// DWORD (32 bit hex: DW#16#00000000 .. DW#16#FFFFFFFF)
+// REAL  (32 bit float: 0.0, 3.14159)
+// TIME  (S5TIME: S5T#2S, TIME: T#10S)
+// DATE_AND_TIME (DT#2026-01-01-12:00:00.0)
+
+DATA_BLOCK DB @@NR@@
 	TITLE		= Insert title here
 	AUTHOR		: Insert author name here
 	VERSION		: 0.1
 	STRUCT
-		// ... Insert data structure definitions here ...
-		
+		dummy_byte1 : BYTE;	// First dummy byte
+		dummy_byte2 : BYTE;	// Second dummy byte
 	END_STRUCT;
 BEGIN
-	// ... Insert data initializations here ...
-	
+	dummy_byte1 := B#16#00;
+	dummy_byte2 := B#16#FF;
 END_DATA_BLOCK
 """
 

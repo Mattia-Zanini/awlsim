@@ -261,11 +261,6 @@ class BitDisplayWidget(AbstractDisplayWidget):
 		AbstractDisplayWidget.__init__(self, stateWindow, addrSpace,
 					       addr, width, db, parent)
 
-		self.__cbActColor = QColor(StateWindow.COLOR_ACTIVE)
-		self.__pbActColor = QColor(StateWindow.COLOR_ACTIVE)
-		self.__frActColor = QColor(StateWindow.COLOR_LIGHTACTIVE)
-
-		self.__frames = {}
 		self.cbs = {}
 		self.pbs = {}
 		self.prevButtonStates = {}
@@ -277,7 +272,6 @@ class BitDisplayWidget(AbstractDisplayWidget):
 			frame.setLayout(QHBoxLayout())
 			frame.setAutoFillBackground(True)
 			frame.layout().setContentsMargins(QMargins(3, 0, 0, 0))
-			self.__frames[i] = frame
 
 			pb = QPushButton(self)
 			pb.setMaximumSize(QSize(13, 13))
@@ -292,41 +286,11 @@ class BitDisplayWidget(AbstractDisplayWidget):
 			frame.layout().addWidget(cb)
 			self.cbs[i] = cb
 
-			self.__cbOrigColor = cb.palette().color(QPalette.ColorRole.Base)
-			self.__pbOrigColor = pb.palette().color(QPalette.ColorRole.Button)
-			self.__frOrigColor = frame.palette().color(QPalette.ColorRole.Window)
-
 			cb.checkStateChanged.connect(self.changed)
-			cb.checkStateChanged.connect(
-				lambda state, i=i: self.__updateColors(i, state))
-			self.__updateColors(i, Qt.CheckState.Unchecked)
 
 			self.layout().addWidget(frame, y, (self.width - i - 1) % 8)
 			if i and i % 8 == 0:
 				y += 1
-
-	def __updateColors(self, bitNr, newState):
-		cb = self.cbs[bitNr]
-		pb = self.pbs[bitNr]
-		fr = self.__frames[bitNr]
-		palCb = cb.palette()
-		palPb = pb.palette()
-		palFr = fr.palette()
-		if newState == Qt.CheckState.Checked:
-			cbColor = self.__cbActColor
-			pbColor = self.__pbActColor
-			frColor = self.__frActColor
-		else:
-			cbColor = self.__cbOrigColor
-			pbColor = self.__pbOrigColor
-			frColor = self.__frOrigColor
-		if palCb.color(QPalette.ColorRole.Base) != cbColor:
-			palCb.setColor(QPalette.ColorRole.Base, cbColor)
-			palPb.setColor(QPalette.ColorRole.Button, pbColor)
-			palFr.setColor(QPalette.ColorRole.Window, frColor)
-			cb.setPalette(palCb)
-			pb.setPalette(palPb)
-			fr.setPalette(palFr)
 
 	def __buttonUpdate(self):
 		for bitNr, pb in dictItems(self.pbs):

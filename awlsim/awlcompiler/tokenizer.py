@@ -1016,12 +1016,13 @@ class AwlParser(object):
 		else:
 			# This is a normal non-array variable.
 			dimensions = None
-			# Expand NAME_1...N : TYPE into N fields.
+			# Expand NAME1...N : TYPE into N fields.
 			nameRange = "".join(t.tokens[:colonIdx]) if colonIdx > 0 else ""
-			if "..." in nameRange and "_" in nameRange:
+			if "..." in nameRange:
 				namePart, endNr = nameRange.rsplit("...", 1)
-				baseName, startNr = namePart.rsplit("_", 1)
-				if startNr.isdigit() and endNr.isdigit():
+				m = re.match(r'^(.*\D)(\d+)$', namePart)
+				if m and endNr.isdigit():
+					baseName, startNr = m.group(1), m.group(2)
 					startNr, endNr = int(startNr), int(endNr)
 					if startNr > endNr:
 						raise AwlParserError("In variable section: "
@@ -1032,7 +1033,7 @@ class AwlParser(object):
 					else:
 						type = t.tokens[colonIdx+1:]
 					for nameNr in range(startNr, endNr + 1):
-						name = "%s_%d" % (baseName, nameNr)
+						name = "%s%d" % (baseName, nameNr)
 						initsList = []
 						if assignIdx >= 0:
 							identChain = (self.tree.curDataField.getIdentChain() if\

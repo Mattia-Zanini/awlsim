@@ -131,7 +131,7 @@ class GuiConfigWidget(QWidget):
 		guiSettings.setEditorPasteIndentEn(pasteIndentEn)
 		guiSettings.setEditorValidationEn(validationEn)
 		guiSettings.setEditorFont(self.__editFont.toString())
-		saveGlobalGuiSettings(guiSettings)
+		saveGlobalGuiSettings(guiSettings, project)
 
 		return True
 

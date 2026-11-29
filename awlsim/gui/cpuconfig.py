@@ -335,6 +335,8 @@ class CpuConfigWidget(QWidget):
 		conf.setCycleTimeTargetUs(int(round(cycleTimeTarget * 1000.0)))
 		guiSettings.setPreDownloadValidationEn(preDownloadValidation)
 
+		saveGlobalGuiSettings(guiSettings, project)
+
 		return True
 
 class CpuConfigDialog(AbstractConfigDialog):

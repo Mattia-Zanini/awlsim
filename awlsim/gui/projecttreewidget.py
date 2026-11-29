@@ -739,7 +739,7 @@ class ProjectTreeModel(QAbstractItemModel):
 		self.__project = project
 		# The global settings override the ones stored in the project,
 		# so the editor setup survives a restart or a new project.
-		loadGlobalGuiSettings(self.__project.getGuiSettings())
+		loadGlobalGuiSettings(self.__project.getGuiSettings(), self.__project)
 		self.__setProjectNeedRefresh()
 		self.__libSelMdiSubWin = None
 		self.__isAdHocProject = False
@@ -760,7 +760,7 @@ class ProjectTreeModel(QAbstractItemModel):
 		self.beginResetModel()
 		try:
 			self.__project = project
-			loadGlobalGuiSettings(project.getGuiSettings()) # global wins
+			loadGlobalGuiSettings(project.getGuiSettings(), project) # global wins
 
 			# Close all possibly open edit windows.
 			editMdiArea = self.editMdiArea

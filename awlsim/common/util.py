@@ -198,7 +198,7 @@ def safeFileWrite(filename, data):
 		with open(tmpFile, "wb") as fd:
 			fd.write(data)
 			fd.flush()
-			fd.fsync()
+			os.fsync(fd.fileno())
 		if not osIsPosix: #@nocov
 			# Can't use safe rename on non-POSIX.
 			# Must unlink first.

@@ -243,7 +243,7 @@ class EditMdiArea(QMdiArea):
 			return
 		project.getGuiSettings().setEditorFont(font.toString())
 		self.setGuiSettings(project.getGuiSettings())
-		saveGlobalGuiSettings(project.getGuiSettings())
+		saveGlobalGuiSettings(project.getGuiSettings(), project)
 
 		self.sourceChanged.emit()
 

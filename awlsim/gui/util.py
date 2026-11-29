@@ -78,54 +78,146 @@ def getDefaultFixedFont(pointSize=11, bold=False):
 	font.setBold(bold)
 	return font
 
-# Global GUI settings (JSON file)
-# These are stored outside the project and override its GUI settings,
-# so the editor font/options survive a restart or a new project.
-def __getGlobalGuiSettingsFile():
+# Global settings (JSON file)
+# These are stored outside the project and override its GUI/CPU settings,
+# so the editor font/options and the CPU setup survive a restart or a new project.
+# Layout: { "gui": {...}, "cpu": {...}, ... }
+def __getGlobalSettingsFile():
 	configDir = QStandardPaths.writableLocation(
 		QStandardPaths.StandardLocation.AppConfigLocation)
-	return os.path.join(configDir, "gui-settings.json")
+	return os.path.join(configDir, "settings.json")
 
-def loadGlobalGuiSettings(guiSettings):
-	"""Load the global GUI settings into guiSettings."""
-	path = __getGlobalGuiSettingsFile()
+# CPU settings that survive across restarts/projects.
+_CPU_KEYS = (
+	"nrAccus", "nrTimers", "nrCounters", "nrFlags",
+	"nrInputs", "nrOutputs", "nrLocalbytes",
+	"parenStackSize", "callStackSize",
+	"clockMemByte", "mnemonics",
+	"obStartinfoEn", "extInsnsEn",
+	"cycleTimeLimitUs", "cycleTimeTargetUs", "runTimeLimitUs",
+)
+
+def _loadCpuSettings(data, project):
+	"""Apply the 'cpu' section of the global settings to the project."""
+	specs = project.getCpuSpecs()
+	conf = project.getCpuConf()
+	for key in _CPU_KEYS:
+		if key not in data:
+			continue
+		value = data[key]
+		if key == "nrAccus":
+			specs.setNrAccus(value)
+		elif key == "nrTimers":
+			specs.setNrTimers(value)
+		elif key == "nrCounters":
+			specs.setNrCounters(value)
+		elif key == "nrFlags":
+			specs.setNrFlags(value)
+		elif key == "nrInputs":
+			specs.setNrInputs(value)
+		elif key == "nrOutputs":
+			specs.setNrOutputs(value)
+		elif key == "nrLocalbytes":
+			specs.setNrLocalbytes(value)
+		elif key == "parenStackSize":
+			specs.setParenStackSize(value)
+		elif key == "callStackSize":
+			specs.setCallStackSize(value)
+		elif key == "clockMemByte":
+			conf.setClockMemByte(value)
+		elif key == "mnemonics":
+			conf.setConfiguredMnemonics(value)
+		elif key == "obStartinfoEn":
+			conf.setOBStartinfoEn(value)
+		elif key == "extInsnsEn":
+			conf.setExtInsnsEn(value)
+		elif key == "cycleTimeLimitUs":
+			conf.setCycleTimeLimitUs(value)
+		elif key == "cycleTimeTargetUs":
+			conf.setCycleTimeTargetUs(value)
+		elif key == "runTimeLimitUs":
+			conf.setRunTimeLimitUs(value)
+
+def _saveCpuSettings(project):
+	"""Gather the project's CPU settings into a dict."""
+	specs = project.getCpuSpecs()
+	conf = project.getCpuConf()
+	return {
+		"nrAccus"	: specs.nrAccus,
+		"nrTimers"	: specs.nrTimers,
+		"nrCounters"	: specs.nrCounters,
+		"nrFlags"	: specs.nrFlags,
+		"nrInputs"	: specs.nrInputs,
+		"nrOutputs"	: specs.nrOutputs,
+		"nrLocalbytes"	: specs.nrLocalbytes,
+		"parenStackSize": specs.parenStackSize,
+		"callStackSize"	: specs.callStackSize,
+		"clockMemByte"	: conf.clockMemByte,
+		"mnemonics"	: conf.getConfiguredMnemonics(),
+		"obStartinfoEn"	: conf.obStartinfoEn,
+		"extInsnsEn"	: conf.extInsnsEn,
+		"cycleTimeLimitUs": conf.cycleTimeLimitUs,
+		"cycleTimeTargetUs": conf.cycleTimeTargetUs,
+		"runTimeLimitUs"	: conf.runTimeLimitUs,
+	}
+
+def loadGlobalGuiSettings(guiSettings, project=None):
+	"""Load the global settings into guiSettings (and into project's CPU
+	settings, if a project is given)."""
+	path = __getGlobalSettingsFile()
 	try:
 		with open(path, "r") as f:
 			data = json.load(f)
 	except (OSError, ValueError) as e:
-		printVerbose("Global GUI settings not loaded from '%s': %s" % (path, e))
+		printVerbose("Global settings not loaded from '%s': %s" % (path, e))
 		return
+	if not isinstance(data, dict):
+		printVerbose("Global settings in '%s' are not an object" % path)
+		return
+	gui = data.get("gui", {})
+	cpu = data.get("cpu", {})
+	# Backward compatibility with the old flat gui-settings.json format.
+	if not gui and not cpu and any(k in data for k in
+		("editorAutoIndentEn", "editorPasteIndentEn",
+		 "editorValidationEn", "editorFont")):
+		gui = data
 	guiSettings.setEditorAutoIndentEn(
-		data.get("editorAutoIndentEn",
-			 guiSettings.getEditorAutoIndentEn()))
+		gui.get("editorAutoIndentEn",
+			guiSettings.getEditorAutoIndentEn()))
 	guiSettings.setEditorPasteIndentEn(
-		data.get("editorPasteIndentEn",
-			 guiSettings.getEditorPasteIndentEn()))
+		gui.get("editorPasteIndentEn",
+			guiSettings.getEditorPasteIndentEn()))
 	guiSettings.setEditorValidationEn(
-		data.get("editorValidationEn",
-			 guiSettings.getEditorValidationEn()))
-	if isinstance(data.get("editorFont"), str):
-		guiSettings.setEditorFont(data["editorFont"])
-	printVerbose("Loaded global GUI settings from '%s'" % path)
+		gui.get("editorValidationEn",
+			guiSettings.getEditorValidationEn()))
+	if isinstance(gui.get("editorFont"), str):
+		guiSettings.setEditorFont(gui["editorFont"])
+	if project is not None:
+		_loadCpuSettings(cpu, project)
+	printVerbose("Loaded global settings from '%s'" % path)
 
-def saveGlobalGuiSettings(guiSettings):
-	"""Save the GUI settings to the global JSON file."""
-	path = __getGlobalGuiSettingsFile()
+def saveGlobalGuiSettings(guiSettings, project=None):
+	"""Save the global settings to the JSON file."""
+	path = __getGlobalSettingsFile()
 	data = {
-		"editorAutoIndentEn"	: guiSettings.getEditorAutoIndentEn(),
-		"editorPasteIndentEn"	: guiSettings.getEditorPasteIndentEn(),
-		"editorValidationEn"	: guiSettings.getEditorValidationEn(),
-		"editorFont"		: guiSettings.getEditorFont(),
+		"gui": {
+			"editorAutoIndentEn": guiSettings.getEditorAutoIndentEn(),
+			"editorPasteIndentEn": guiSettings.getEditorPasteIndentEn(),
+			"editorValidationEn": guiSettings.getEditorValidationEn(),
+			"editorFont": guiSettings.getEditorFont(),
+		},
 	}
+	if project is not None:
+		data["cpu"] = _saveCpuSettings(project)
 	try:
 		os.makedirs(os.path.dirname(path), exist_ok=True)
 		with open(path, "w") as f:
 			json.dump(data, f, indent=4, sort_keys=True)
 			f.write("\n")
 	except OSError as e:
-		printError("Failed to save global GUI settings to '%s': %s" % (path, e))
+		printError("Failed to save global settings to '%s': %s" % (path, e))
 		return
-	printVerbose("Saved global GUI settings to '%s'" % path)
+	printVerbose("Saved global settings to '%s'" % path)
 
 def sleepWithEventLoop(seconds, excludeInput=True):
 	"""Sleep for 'seconds', but run the Qt event loop to refresh the GUI.

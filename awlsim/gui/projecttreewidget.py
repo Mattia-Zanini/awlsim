@@ -726,6 +726,9 @@ class ProjectTreeModel(QAbstractItemModel):
 	def __reset(self, project=None):
 		if not project:
 			project = Project(None) # Empty project
+			# awlsim just inserts an empty OB 1 if it is missing, so a
+			# fresh project would silently run nothing. Give the user
+			# an editable OB 1 skeleton instead.
 			project.setAwlSources([
 				AwlSource.fromBytes(name="Main",
 					sourceBytes=b"ORGANIZATION_BLOCK OB 1\n"
@@ -734,6 +737,8 @@ class ProjectTreeModel(QAbstractItemModel):
 						    b"END_ORGANIZATION_BLOCK\n"),
 			])
 		self.__project = project
+		# The global settings override the ones stored in the project,
+		# so the editor setup survives a restart or a new project.
 		loadGlobalGuiSettings(self.__project.getGuiSettings())
 		self.__setProjectNeedRefresh()
 		self.__libSelMdiSubWin = None
@@ -755,7 +760,7 @@ class ProjectTreeModel(QAbstractItemModel):
 		self.beginResetModel()
 		try:
 			self.__project = project
-			loadGlobalGuiSettings(project.getGuiSettings())
+			loadGlobalGuiSettings(project.getGuiSettings()) # global wins
 
 			# Close all possibly open edit windows.
 			editMdiArea = self.editMdiArea

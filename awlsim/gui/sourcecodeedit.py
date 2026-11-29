@@ -36,6 +36,10 @@ class AwlCommentHighlighter(QSyntaxHighlighter):
 		self.__commentFormat.setForeground(QColor("green"))
 
 	def highlightBlock(self, text):
+		# Purely cosmetic: the tokenizer stays the authority.
+		# shortcut: the parens state is per line, so a '//' inside a
+		# parenthesis list continued from the previous line may still be
+		# colored; revisit if that ever shows up in practice.
 		inSingle = inDouble = False
 		parens = 0
 		for i, c in enumerate(text):

@@ -84,6 +84,8 @@ class GuiConfigWidget(QWidget):
 
 	def __openEditFontDialog(self):
 		dlg = QFontDialog(self.__editFont, self)
+		# The macOS native font panel never confirms: exec() returns 0,
+		# so the selected font was silently dropped. Force the Qt dialog.
 		dlg.setOption(QFontDialog.FontDialogOption.DontUseNativeDialog)
 		dlg.setWindowTitle("Editor font")
 		if dlg.exec():

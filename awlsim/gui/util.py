@@ -79,6 +79,8 @@ def getDefaultFixedFont(pointSize=11, bold=False):
 	return font
 
 # Global GUI settings (JSON file)
+# These are stored outside the project and override its GUI settings,
+# so the editor font/options survive a restart or a new project.
 def __getGlobalGuiSettingsFile():
 	configDir = QStandardPaths.writableLocation(
 		QStandardPaths.StandardLocation.AppConfigLocation)

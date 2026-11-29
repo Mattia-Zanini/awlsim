@@ -287,7 +287,9 @@ BEGIN
 END_DATA_BLOCK
 """
 
-	# Global-DB template
+	# Global-DB template.
+	# The '// Data types reference' header is kept in non-verbose mode,
+	# too: __removeVerboseness() only strips '// ...' lines.
 	__templateGDB = """// Data types reference:
 // BOOL  (1 bit: TRUE / FALSE)
 // BYTE  (8 bit unsigned: B#16#00 .. B#16#FF / 0 .. 255)

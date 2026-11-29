@@ -1016,7 +1016,10 @@ class AwlParser(object):
 		else:
 			# This is a normal non-array variable.
 			dimensions = None
-			# Expand NAME1...N : TYPE into N fields.
+			# Expand the compile-time shorthand NAME1...N : TYPE into N
+			# fields. The digits trailing the name are the range start,
+			# so 'nome1...7' and 'nome_1...7' both work. The generated
+			# names go through the normal identifier validation below.
 			nameRange = "".join(t.tokens[:colonIdx]) if colonIdx > 0 else ""
 			if "..." in nameRange:
 				namePart, endNr = nameRange.rsplit("...", 1)

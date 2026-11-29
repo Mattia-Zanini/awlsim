@@ -1016,6 +1016,41 @@ class AwlParser(object):
 		else:
 			# This is a normal non-array variable.
 			dimensions = None
+			# Expand NAME_1...N : TYPE into N fields.
+			nameRange = "".join(t.tokens[:colonIdx]) if colonIdx > 0 else ""
+			if "..." in nameRange and "_" in nameRange:
+				namePart, endNr = nameRange.rsplit("...", 1)
+				baseName, startNr = namePart.rsplit("_", 1)
+				if startNr.isdigit() and endNr.isdigit():
+					startNr, endNr = int(startNr), int(endNr)
+					if startNr > endNr:
+						raise AwlParserError("In variable section: "
+							"Invalid variable range '%s'" %\
+							nameRange)
+					if assignIdx >= 0:
+						type = t.tokens[colonIdx+1:assignIdx]
+					else:
+						type = t.tokens[colonIdx+1:]
+					for nameNr in range(startNr, endNr + 1):
+						name = "%s_%d" % (baseName, nameNr)
+						initsList = []
+						if assignIdx >= 0:
+							identChain = (self.tree.curDataField.getIdentChain() if\
+								      self.tree.curDataField else []) +\
+								     [ AwlDataIdent(name), ]
+							initsList.append(RawAwlDataInit(
+								identChain,
+								t.tokens[assignIdx+1:]))
+						field = RawAwlDataField(
+							ident = AwlDataIdent(name),
+							typeTokens = type,
+							defaultInits = initsList)
+						if self.tree.curDataField:
+							self.tree.curDataField.children.append(field)
+							field.parent = self.tree.curDataField
+						else:
+							varList.append(field)
+					return True
 			if len(t.tokens) > colonIdx + 1 and\
 			   t.tokens[colonIdx + 1].upper() == "STRUCT":
 				# The data type is a STRUCT declaration.

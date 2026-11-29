@@ -616,6 +616,7 @@ class EditWidget(SourceCodeEdit):
 			self.__cpuStatsCount = 0
 			self.__cpuStatsUpdate = 128
 			self.cpuStatsWidget.update()
+			self.viewport().update()
 
 		# First instruction in cycle?
 		if insnDumpMsg.serial == 0:

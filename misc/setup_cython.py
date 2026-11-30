@@ -48,6 +48,7 @@ _cythonPossible = None
 _cythonBuildUnits = []
 _isWindows = os.name.lower() in {"nt", "ce"}
 _isPosix = os.name.lower() == "posix"
+_isDarwin = platform.system().lower() == "darwin"
 
 
 def getSystemMemBytesCount():
@@ -156,7 +157,13 @@ def pyCythonPatch(fromFile, toFile):
 				if not line.endswith("\n"):
 					line += "\n"
 				return line
-			if "#@cy-posix" in stripLine:
+			if "#@cy-win-darwin" in stripLine:
+				if _isWindows or _isDarwin:
+					line = uncomment(line, "#@cy-win-darwin")
+			elif "#@cy-notdarwin" in stripLine:
+				if _isPosix and not _isDarwin:
+					line = uncomment(line, "#@cy-notdarwin")
+			elif "#@cy-posix" in stripLine:
 				if _isPosix:
 					line = uncomment(line, "#@cy-posix")
 			elif "#@cy-win" in stripLine:
@@ -218,13 +225,19 @@ def pyCythonPatch(fromFile, toFile):
 			if "#@nocy" in stripLine:
 				line = "#" + line
 
-			# Comment all lines containing #@cy-posix/win
-			# for the not matching platform.
-			if _isPosix:
-				if "#@cy-win" in stripLine:
+			# Comment all lines containing a #@cy platform tag that
+			# does not match the current platform.
+			if "#@cy-win-darwin" in stripLine:
+				if not (_isWindows or _isDarwin):
 					line = "#" + line
-			elif _isWindows:
-				if "#@cy-posix" in stripLine:
+			elif "#@cy-notdarwin" in stripLine:
+				if not (_isPosix and not _isDarwin):
+					line = "#" + line
+			elif "#@cy-posix" in stripLine:
+				if not _isPosix:
+					line = "#" + line
+			elif "#@cy-win" in stripLine:
+				if not _isWindows:
 					line = "#" + line
 
 			# Remove compat stuff
@@ -348,7 +361,11 @@ def registerCythonModule(baseDir, sourceModName):
 					else:
 						# Disable all debugging symbols.
 						extra_compile_args.append("-g0")
-						extra_link_args.append("-Wl,--strip-all")
+						if _isDarwin:
+							# Apple ld does not know GNU's --strip-all.
+							extra_link_args.append("-Wl,-S")
+						else:
+							extra_link_args.append("-Wl,--strip-all")
 				ext_modules.append(
 					_Cython_Distutils_Extension(
 						cyModName,
@@ -460,3 +477,16 @@ if cythonBuildPossible():
 					print("WARNING: Parallel build disabled due to: %s" % str(e))
 					parallelBuild = False
 			_Cython_Distutils_build_ext.build_extensions(self)
+
+			if getattr(self, "inplace", False):
+				# In-place builds (editable installs) write the .so
+				# files into the source tree, but the generated
+				# package __init__.py files only exist in the build
+				# directory. Write them in-place, too, so the
+				# awlsim_cython packages can be imported.
+				for unit in _cythonBuildUnits:
+					if unit.baseName != "__init__":
+						continue
+					pkgPath = unit.cyModName.split(".")[:-1]
+					toPy = os.path.join(*(pkgPath + ["__init__.py"]))
+					pyCythonPatch(unit.fromPy, toPy)

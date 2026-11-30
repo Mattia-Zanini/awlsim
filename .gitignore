@@ -21,4 +21,11 @@ __pycache__/
 /MANIFEST
 
 /awlsim_cython
+/awlsim_loader_cython
+/awlsimhw_debug_cython
+/awlsimhw_dummy_cython
+/awlsimhw_linuxcnc_cython
+/awlsimhw_pixtend_cython
+/awlsimhw_pyprofibus_cython
+/awlsimhw_rpigpio_cython
 /pyprofibus

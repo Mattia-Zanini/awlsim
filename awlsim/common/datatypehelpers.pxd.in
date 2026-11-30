@@ -38,8 +38,8 @@ cdef extern from "endian-win.h":	#@cy-win
 	uint32_t be32toh(uint32_t)
 	uint32_t le32toh(uint32_t)
 
-cdef extern from "<byteswap.h>":	#@cy-posix
-cdef extern from "byteswap-win.h":	#@cy-win
+cdef extern from "<byteswap.h>":	#@cy-notdarwin
+cdef extern from "byteswap-win.h":	#@cy-win-darwin
 	uint16_t bswap_16(uint16_t)
 	uint32_t bswap_32(uint32_t)
 

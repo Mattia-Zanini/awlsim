@@ -1706,8 +1706,7 @@ class AwlSimServer(object): #+cdef
 						sim.runCycle()
 						if self.__haveAnyMemReadReq:
 							self.__handleMemReadReqs()
-						self.__handleCommunication()		#@cy-win
-#						self.__handleCommunicationPosix()	#@cy-posix
+						self.__handleCommunication()
 						self.__yieldHostCPU()
 					continue
 

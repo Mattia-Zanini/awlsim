@@ -59,6 +59,5 @@ cdef class AwlSimServer(object):
 
 	cdef __handleClientComm(self, client)
 	cdef __handleSocketComm(self, list sockList)
-#	cdef __handleCommunicationPosix(self) #@cy-posix
 
 	cdef void __yieldHostCPU(self)

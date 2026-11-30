@@ -571,12 +571,6 @@ class EditWidget(SourceCodeEdit):
 			self.__cpuStatsEnabled = enabled
 			self.__updateMargins()
 			self.__updateGeo()
-			# When re-enabling, force the next instruction dump to
-			# trigger an immediate repaint. Otherwise the widget shows
-			# only the stats from the very first dump after re-enabling;
-			# the rest wait up to 128 dumps before being painted.
-			if enabled:
-				self.__cpuStatsCount = self.__cpuStatsUpdate
 			# setViewportMargins() does not reliably repaint the margin
 			# widgets on macOS. Force it, or the side bar stays stale.
 			if self.headerWidget:
@@ -603,8 +597,6 @@ class EditWidget(SourceCodeEdit):
 		if not force and not self.__lineCpuStats:
 			return
 		self.__lineCpuStats = { }
-		self.__cpuStatsCount = 0
-		self.__cpuStatsUpdate = 1
 		self.__cpuStatsStamp = 0
 		self.__updateMargins()
 		if self.headerWidget:
@@ -623,13 +615,12 @@ class EditWidget(SourceCodeEdit):
 		self.__lineCpuStats[insnDumpMsg.lineNr] =\
 			CpuStatsEntry(self.__cpuStatsStamp,
 				      insnDumpMsg)
-		# Update the stats widget
-		self.__cpuStatsCount += 1
-		if self.__cpuStatsCount >= self.__cpuStatsUpdate:
-			self.__cpuStatsCount = 0
-			self.__cpuStatsUpdate = 128
-			self.cpuStatsWidget.update()
-			self.viewport().update()
+		# Update the stats widget. Qt coalesces these update() calls,
+		# so this repaints at most once per event loop iteration. A
+		# dump-count threshold would delay the repaint by seconds when
+		# dumps are sparse (only the first line seemed to render).
+		self.cpuStatsWidget.update()
+		self.viewport().update()
 
 		# First instruction in cycle?
 		if insnDumpMsg.serial == 0:

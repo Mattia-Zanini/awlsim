@@ -152,6 +152,23 @@ class CpuControlToolBar(QToolBar):
 
 		self.onlineAction = OnlineSelectAction(self)
 		self.addAction(self.onlineAction)
+
+		# Show/hide the Project tree dock window (docked or floating).
+		# Inserted *before* onlineAction, i.e. visually above it in the
+		# vertical left toolbar.
+		self.projectAction = QAction(getIcon("doc_edit"),
+		                             "Show/hide Project window",
+		                             self)
+		self.projectAction.setCheckable(True)
+		self.projectAction.setChecked(
+		    self.mainWindow.treeDockWidget.toggleViewAction().isChecked())
+		self.insertAction(self.onlineAction, self.projectAction)
+		self.projectAction.toggled.connect(self.__handleProjectToggle)
+		# Keep the icon in sync when the dock is hidden/shown otherwise
+		# (e.g. by clicking its close button or via the menu).
+		self.mainWindow.treeDockWidget.visibilityChanged.connect(
+		    lambda visible: self.projectAction.setChecked(visible))
+
 		self.resetAction = QAction(getIcon("doc_delete"),
 					   "Reset the CPU",
 					   self)
@@ -215,6 +232,9 @@ class CpuControlToolBar(QToolBar):
 
 	def __handleDiagToggle(self, pressed):
 		self.mainWindow.editMdiArea.enableOnlineDiag(pressed)
+
+	def __handleProjectToggle(self, checked):
+		self.mainWindow.treeDockWidget.setVisible(checked)
 
 	def __handleGuiRunStateChange(self, newState):
 		"""The GuiRunState changed. Update the buttons.

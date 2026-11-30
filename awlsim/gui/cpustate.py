@@ -39,6 +39,33 @@ class ComboBox_NoScroll(QComboBox):
 	def wheelEvent(self, ev):
 		ev.ignore()
 
+# Human readable address and value of a MemoryArea, for manual-write logging.
+def _memAreaToLogString(memArea):
+	memTypeNames = {
+		MemoryArea.TYPE_E	: "I",
+		MemoryArea.TYPE_A	: "Q",
+		MemoryArea.TYPE_M	: "M",
+		MemoryArea.TYPE_L	: "L",
+		MemoryArea.TYPE_DB	: "DB",
+		MemoryArea.TYPE_T	: "T",
+		MemoryArea.TYPE_Z	: "Z",
+		MemoryArea.TYPE_STW	: "STW",
+	}
+	memTypeName = memTypeNames.get(memArea.memType,
+				       "memtype%d" % memArea.memType)
+	if memArea.memType in (MemoryArea.TYPE_T, MemoryArea.TYPE_Z):
+		addr = "%s%d" % (memTypeName, memArea.index)
+	elif memArea.memType == MemoryArea.TYPE_DB:
+		addr = "DB%d.%s%d" % (memArea.index,
+				      {1: "DBB", 2: "DBW", 4: "DBD"}.get(memArea.length, "DBB"),
+				      memArea.start)
+	else:
+		addr = "%s%s%d" % (memTypeName,
+				   {1: "B", 2: "W", 4: "D"}.get(memArea.length, "B"),
+				   memArea.start)
+	value = "".join("%02X" % b for b in memArea.data)
+	return "%s = %s" % (addr, value)
+
 class StateWindow(QWidget):
 	# Window-close signal
 	closed = Signal(QWidget)
@@ -154,8 +181,13 @@ class StateWindow(QWidget):
 
 	# Send a request to the CPU to write memory.
 	def _writeCpuMemory(self, memAreas):
+		for memArea in memAreas:
+			printInfo("GUI: manual memory write: %s" % (
+				  _memAreaToLogString(memArea)))
 		try:
 			self.__client.writeMemory(memAreas, sync = False)
+			# Fetch current CPU registers to update sidebar
+			self.__client.getCpuRegs(sync = False)
 		except AwlSimError as e:
 			MessageBox.handleAwlSimError(self,
 				"Failed to write to memory", e)

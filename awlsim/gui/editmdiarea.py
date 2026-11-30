@@ -707,8 +707,12 @@ class AwlEditMdiSubWindow(EditMdiSubWindow):
 
 	def enableOnlineDiag(self, enabled):
 		self.editWidget.enableCpuStats(enabled)
-		if not enabled:
-			self.editWidget.resetCpuStats()
+		# Do NOT clear __lineCpuStats on disable: the stats are only
+		# hidden, not invalidated. Keeping them lets the sidebar show
+		# data immediately when re-enabled, instead of waiting for new
+		# dumps to trickle in one line at a time. Stats are cleared
+		# elsewhere when they truly become invalid (source change,
+		# project load, STATE_LOAD).
 		return True
 
 	def getVisibleLineRange(self):

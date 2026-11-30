@@ -56,7 +56,7 @@ class AwlValidator(object):
 		try:
 			val = cls()
 		except AwlSimError as e:
-			printDebug("Failed to startup validator: %s" % str(e))
+			printWarning("Failed to startup validator: %s" % str(e))
 			return None
 		cls.__globalInstance = val
 		return val

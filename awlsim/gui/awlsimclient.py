@@ -511,7 +511,7 @@ class GuiAwlSimClient(GuiAwlSimClient_LowLevel):
 				QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
 				QMessageBox.StandardButton.No)
 			if res == QMessageBox.StandardButton.Yes:
-				print("Shutting down, as requested by server...")
+				printInfo("Shutting down, as requested by server...")
 				self.shutdown()
 				QApplication.exit(0)
 			else:
@@ -521,8 +521,8 @@ class GuiAwlSimClient(GuiAwlSimClient_LowLevel):
 		      maintRequest.requestType == MaintenanceRequest.TYPE_RTTIMEOUT):
 			self.action_goStop()
 		else:
-			print("Unknown maintenance request %d" % (
-			      maintRequest.requestType))
+			printWarning("Unknown maintenance request %d" % (
+				     maintRequest.requestType))
 			self.action_goStop()
 
 	def __validatePreDownload(self, project):
@@ -534,7 +534,7 @@ class GuiAwlSimClient(GuiAwlSimClient_LowLevel):
 		valSched = GuiValidatorSched.get()
 		exception = valSched.syncValidation(project)
 		if exception is valSched.TIMEOUT:
-			printError("Project validation timeout. Loading anyway...")
+			printWarning("Project validation timeout. Loading anyway...")
 		elif exception is not None:
 			res = MessageBox.handleAwlSimError(self.__mainWindow,
 				"\nPre-download validation of the project failed.\n"

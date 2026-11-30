@@ -237,14 +237,14 @@ class AwlSimServer(object): #+cdef
 				signal.signal(sig, server.signalHandler)
 			server.runFromEnvironment(env)
 		except AwlSimError as e:
-			print(e.getReport())
+			printError(e.getReport())
 			retval = ExitCodes.EXIT_ERR_SIM
 		except MaintenanceRequest as e:
-			print("AwlSimServer: Unhandled MaintenanceRequest:\n%s" %\
-			      str(e))
+			printError("AwlSimServer: Unhandled MaintenanceRequest:\n%s" %\
+				   str(e))
 			retval = ExitCodes.EXIT_ERR_SIM
 		except KeyboardInterrupt:
-			print("AwlSimServer: Interrupted.")
+			printInfo("AwlSimServer: Interrupted.")
 		except Exception as e:
 			import traceback
 			printError("AwlSimServer: Fatal unhandled exception:\n%s" %
@@ -1001,7 +1001,7 @@ class AwlSimServer(object): #+cdef
 		client.transceiver.send(reply)
 
 	def __rx_PONG(self, client, msg):
-		printInfo("Received message: PONG")
+		printDebug("Received message: PONG")
 
 	def __rx_RESET(self, client, msg):
 		printVerbose("Resetting CPU.")
@@ -1432,10 +1432,10 @@ class AwlSimServer(object): #+cdef
 			printInfo("Client '%s' disconnected" % (
 				  client.transceiver.peerInfoString))
 		else:
-			printInfo("Client '%s' data "
-				  "transfer error:\n%s" % (
-				  client.transceiver.peerInfoString,
-				  str(exception)))
+			printWarning("Client '%s' data "
+				     "transfer error:\n%s" % (
+				     client.transceiver.peerInfoString,
+				     str(exception)))
 		self.__clientRemove(client)
 
 	def __handleClientComm(self, client): #+cdef
@@ -1445,8 +1445,8 @@ class AwlSimServer(object): #+cdef
 			if not msg:
 				return
 			if msg.msgId not in self.__msgRxHandlers:
-				printInfo("Received unsupported "
-					  "message 0x%02X" % msg.msgId)
+				printWarning("Received unsupported "
+					     "message 0x%02X" % msg.msgId)
 				return
 			handler, flags = self.__msgRxHandlers[msg.msgId]
 			handler(self, client, msg)

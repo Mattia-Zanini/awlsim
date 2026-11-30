@@ -771,6 +771,7 @@ class ProjectTreeModel(QAbstractItemModel):
 			self.__warnedFileBacked = False
 			self.__isAdHocProject = False
 		except Exception as e:
+			printError("Failed to load project: %s" % str(e))
 			self.__reset()
 		finally:
 			self.endResetModel()

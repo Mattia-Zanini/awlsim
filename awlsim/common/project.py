@@ -1180,11 +1180,13 @@ class Project(object):
 	@classmethod
 	def fromFile(cls, filename):
 		try:
-			return cls.fromText(safeFileRead(filename).decode(cls.ENCODING), filename)
+			project = cls.fromText(safeFileRead(filename).decode(cls.ENCODING), filename)
 		except UnicodeError as e:
 			raise AwlSimError("Project file: Failed to %s decode "
 				"project file '%s': %s" % (
 				cls.ENCODING, filename, str(e)))
+		printVerbose("Loaded project file '%s'" % filename)
+		return project
 
 	@classmethod
 	def fromProjectOrRawAwlFile(cls, filename):
@@ -1250,6 +1252,7 @@ class Project(object):
 				"project file '%s': %s" % (
 				self.ENCODING, projectFile, str(e)))
 		safeFileWrite(projectFile, data)
+		printVerbose("Saved project file '%s'" % projectFile)
 		for awlSrc in self.awlSources:
 			awlSrc.writeFileBacking(compatReEncode=True)
 		for symSrc in self.symTabSources:

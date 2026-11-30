@@ -285,8 +285,8 @@ class FupWidget(QWidget):
 			raise AwlSimError("Failed to create FUP source: "
 				"%s" % str(e))
 		if FUP_DEBUG:
-			print("Composed FUP XML:")
-			print(xmlBytes.decode(FupFactory.XML_ENCODING))
+			printDebug("Composed FUP XML:\n%s" %
+				   xmlBytes.decode(FupFactory.XML_ENCODING))
 		self.__source.sourceBytes = xmlBytes
 		self.__needSourceUpdate = False
 
@@ -304,8 +304,8 @@ class FupWidget(QWidget):
 
 		# Parse XML
 		if FUP_DEBUG:
-			print("Parsing FUP XML:")
-			print(source.sourceBytes.decode(FupFactory.XML_ENCODING))
+			printDebug("Parsing FUP XML:\n%s" %
+				   source.sourceBytes.decode(FupFactory.XML_ENCODING))
 		try:
 			factory = FupFactory(fupWidget=self)
 			factory.parse(source.sourceBytes)

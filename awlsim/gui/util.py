@@ -168,11 +168,16 @@ def loadGlobalGuiSettings(guiSettings, project=None):
 	try:
 		with open(path, "r") as f:
 			data = json.load(f)
+	except FileNotFoundError:
+		# Normal on first start before anything has been saved.
+		printVerbose("Global settings file '%s' does not exist yet" % path)
+		return
 	except (OSError, ValueError) as e:
-		printVerbose("Global settings not loaded from '%s': %s" % (path, e))
+		printWarning("Failed to load global settings from '%s': %s" % (
+			path, e))
 		return
 	if not isinstance(data, dict):
-		printVerbose("Global settings in '%s' are not an object" % path)
+		printWarning("Global settings in '%s' are not an object" % path)
 		return
 	gui = data.get("gui", {})
 	cpu = data.get("cpu", {})
@@ -237,7 +242,7 @@ def getErrorColor():
 
 def handleFatalException(parentWidget=None):
 	text = str(traceback.format_exc())
-	print("Fatal exception:\n", text)
+	printError("Fatal exception:\n" + text)
 	text = saxutils.escape(text)
 	QMessageBox.critical(parentWidget,
 		"A fatal exception occurred",

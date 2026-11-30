@@ -253,7 +253,7 @@ class AwlSimClient(object):
 					if isJython and\
 					   e.strerror.endswith("java.nio.channels.CancelledKeyException"):
 						# XXX Jython workaround: Ignore this exception
-						printInfo("Warning: Jython connect workaround")
+						printWarning("Jython connect workaround")
 						continue
 					raise
 				break

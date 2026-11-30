@@ -302,6 +302,8 @@ class MainWidget(QWidget):
 					# last one will be lost.
 					self.getCpuWidget().stateMdi.loadFromCpuStateViewSettings(viewSettings)
 			except AwlSimError as e:
+				printError("Failed to load project file '%s': %s" % (
+					filename, str(e)))
 				QMessageBox.critical(self,
 					"Failed to load project file", str(e))
 				return False
@@ -333,6 +335,8 @@ class MainWidget(QWidget):
 			elif res < 0: # Force save-as
 				return self.save(newFile=True)
 		except AwlSimError as e:
+			printError("Failed to write project file '%s': %s" % (
+				filename, str(e)))
 			QMessageBox.critical(self,
 				"Failed to write project file", str(e))
 			return False

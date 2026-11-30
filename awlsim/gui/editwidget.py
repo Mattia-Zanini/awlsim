@@ -571,6 +571,19 @@ class EditWidget(SourceCodeEdit):
 			self.__cpuStatsEnabled = enabled
 			self.__updateMargins()
 			self.__updateGeo()
+			# When re-enabling, force the next instruction dump to
+			# trigger an immediate repaint. Otherwise the widget shows
+			# only the stats from the very first dump after re-enabling;
+			# the rest wait up to 128 dumps before being painted.
+			if enabled:
+				self.__cpuStatsCount = self.__cpuStatsUpdate
+			# setViewportMargins() does not reliably repaint the margin
+			# widgets on macOS. Force it, or the side bar stays stale.
+			if self.headerWidget:
+				self.headerWidget.update()
+			if self.cpuStatsWidget:
+				self.cpuStatsWidget.update()
+			self.viewport().update()
 
 	def setCpuStatsMask(self, newMask):
 		self.__cpuStatsMask = newMask

@@ -396,6 +396,10 @@ def registerCythonModules(baseDir=None):
 	if baseDir is None:
 		baseDir = os.curdir
 	for filename in os.listdir(baseDir):
+		if filename.endswith("_cython"):
+			# Generated build output, not a source package.
+			# In-place builds write __init__.py into it.
+			continue
 		if os.path.isdir(os.path.join(baseDir, filename)) and\
 		   os.path.exists(os.path.join(baseDir, filename, "__init__.py")) and\
 		   not os.path.exists(os.path.join(baseDir, filename, "no_cython")):

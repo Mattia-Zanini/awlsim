@@ -186,6 +186,23 @@ class CpuControlToolBar(QToolBar):
 		self.diagAction = DiagSelectAction(self)
 		self.addAction(self.diagAction)
 
+		# Show/hide the CPU view dock window (docked or floating).
+		# Inserted *after* diagAction, i.e. visually below it in the
+		# vertical left toolbar. Only added if the CPU view dock exists.
+		if self.mainWindow.cpuDockWidget is not None:
+			self.cpuViewAction = QAction(getIcon("cpu"),
+			                             "Show/hide CPU view window",
+			                             self)
+			self.cpuViewAction.setCheckable(True)
+			self.cpuViewAction.setChecked(
+			    self.mainWindow.cpuDockWidget.toggleViewAction().isChecked())
+			self.addAction(self.cpuViewAction)
+			self.cpuViewAction.toggled.connect(self.__handleCpuViewToggle)
+			# Keep the icon in sync when the dock is hidden/shown otherwise
+			# (e.g. by clicking its close button or via the menu).
+			self.mainWindow.cpuDockWidget.visibilityChanged.connect(
+			    lambda visible: self.cpuViewAction.setChecked(visible))
+
 		client = self.mainWindow.getSimClient()
 		client.guiRunState.stateChanged.connect(self.__handleGuiRunStateChange)
 
@@ -235,6 +252,10 @@ class CpuControlToolBar(QToolBar):
 
 	def __handleProjectToggle(self, checked):
 		self.mainWindow.treeDockWidget.setVisible(checked)
+
+	def __handleCpuViewToggle(self, checked):
+		if self.mainWindow.cpuDockWidget is not None:
+			self.mainWindow.cpuDockWidget.setVisible(checked)
 
 	def __handleGuiRunStateChange(self, newState):
 		"""The GuiRunState changed. Update the buttons.

@@ -715,6 +715,10 @@ class AwlOpTranslator(object):
 		"""
 		if not rawOps:
 			raise AwlSimError("Cannot parse operator: Operator is empty")
+		# TIA Portal writes absolute addresses with a '%' prefix
+		# (e.g. %M100.0). Accept it as an Awlsim extension.
+		rawOps = [ (op[1:] if op.startswith('%') else op)
+			   for op in rawOps ]
 		opDesc = self.__doTrans(rawInsn, rawOps)
 
 		if opDesc.operator.offset is not None and\

@@ -19,6 +19,8 @@ Extensions are features that Awlsim supports, but STEP 7 does not support.
 
 * Semicolons: AWL/STL requires semicolons (;) after each declaration, initialization and statement. As an Awlsim convenience service, terminating semicolons can be omitted in AWL/STL statements. Data declarations and initializations (in `DBs` and `FB/FC` interfaces), however, must end with a semicolon.
 
+* TIA Portal absolute address prefix: the `%` in absolute addresses (for example `%M100.0`, `%MW30`, `%DB5.DBX0.0`) is accepted and ignored. Both `M100.0` and `%M100.0` are valid.
+
 * Awlsim supports `DATE_AND_TIME` immediate constants (for example `DT#2012-01-02-13:37:00.000`) to `FC` and `FB` `DATE_AND_TIME` `IN`-variables. In `FC` calls the `DATE_AND_TIME` constant is copied to `VL` memory and passed via `DB`-pointer (that is itself stored in `VL`).
 
 * Awlsim supports passing `STRING` immediate constants (for example 'Test') to `FC` and `FB` `STRING` `IN`-variables. In `FC` calls the `STRING` constant is copied to `VL` memory and passed via `DB`-pointer (that is itself stored in `VL`). The maximum length of the `STRING` immediate is casted up to the parameter's maximum length and added characters are filled with zero-bytes. The actual length of the string does not change.

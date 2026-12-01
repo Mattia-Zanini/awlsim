@@ -434,9 +434,14 @@ class GuiAwlSimClient(GuiAwlSimClient_LowLevel):
 	# Periodic timer for core message handling.
 	def __processCoreMessages(self):
 		try:
-			# Receive messages, until we hit a timeout
-			while self.processMessages(0.02):
-				pass
+			# Receive messages for at most one timer tick.
+			# A message can arrive in pieces. Stopping at the first
+			# timeout leaves the rest of the tick unused, so requests
+			# (CPU stats, idents) pile up behind the instruction dump
+			# stream and the status bar goes stale.
+			deadline = monotonic_time() + 0.02
+			while monotonic_time() < deadline:
+				self.processMessages(0.005)
 		except AwlSimError as e:
 			with MessageBox.awlSimErrorBlocked:
 				self.guiRunState.setState(GuiRunState.STATE_EXCEPTION)

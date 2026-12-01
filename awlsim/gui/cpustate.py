@@ -186,8 +186,6 @@ class StateWindow(QWidget):
 				  _memAreaToLogString(memArea)))
 		try:
 			self.__client.writeMemory(memAreas, sync = False)
-			# Fetch current CPU registers to update sidebar
-			self.__client.getCpuRegs(sync = False)
 		except AwlSimError as e:
 			MessageBox.handleAwlSimError(self,
 				"Failed to write to memory", e)

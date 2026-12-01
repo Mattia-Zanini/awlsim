@@ -71,7 +71,10 @@ class InsnStateDump(object):
 		# AWL line numbers that a dump is requested for.
 		self.enabledLines = set()
 		# Reply message queue.
-		self.msgs = []
+		# Dict: lineNr -> msg. Only one message per line and cycle is
+		# kept, so a program that runs a loop does not multiply the
+		# dump traffic by its number of iterations.
+		self.msgs = {}
 		# OB1 divider
 		self.ob1Div = 1
 		self.ob1Count = 0
@@ -281,6 +284,11 @@ class AwlSimServer(object): #+cdef
 		self.setRunState(self._STATE_INIT)
 
 		self.__nextStats = 0
+		# Earliest time for the next instruction-dump send.
+		# The GUI only needs a display refresh. Without this limit a
+		# fast program floods the client with thousands of messages
+		# per second and blocks this server on socket writes.
+		self.__nextInsnDumpTime = 0.0
 		self.__commandMask = 0
 		self.__raiseExceptionsFromRun = False
 		self.__handleMaintenanceServerside = False
@@ -564,7 +572,7 @@ class AwlSimServer(object): #+cdef
 				self.__insnSerial = 0
 				for client in self.__clients:
 					for insnStateDump in dictValues(client.insnStateDump):
-						insnStateDump.msgs = []
+						insnStateDump.msgs = {}
 
 			if runstate == self._STATE_INIT:
 				# We just entered initialization state.
@@ -719,7 +727,11 @@ class AwlSimServer(object): #+cdef
 				cpu.dbRegister.index & 0xFFFF,
 				cpu.diRegister.index & 0xFFFF,
 				insnStateDump.userData)
-			insnStateDump.msgs.append(msg)
+			# Keep only the first dump of this line in the cycle, so
+			# a program that runs a loop does not multiply the dump
+			# traffic by its number of iterations.
+			if lineNr not in insnStateDump.msgs:
+				insnStateDump.msgs[lineNr] = msg
 		self.__insnSerial += 1
 
 	def __printCpuStats(self):
@@ -731,15 +743,23 @@ class AwlSimServer(object): #+cdef
 			     cpu.avgInsnPerCycle))
 
 	def __cpuCycleExitCallback(self, userData):
-		# Send instruction dump messages.
+		# Send instruction dump messages, but not more often than
+		# every 50 ms. The dump is only a display refresh.
+		now = monotonic_time()
+		sendDumps = now >= self.__nextInsnDumpTime
+		if sendDumps:
+			self.__nextInsnDumpTime = now + 0.05
 		broken = False
 		for client in self.__clients:
 			if client.insnStateDumpEnabled:
 				# Collect all messages for all sources.
+				# Discard them when this cycle is not sent, so the
+				# client always gets the state of the latest cycle.
 				msgs = []
 				for insnStateDump in dictValues(client.insnStateDump):
-					msgs.extend(insnStateDump.msgs)
-					insnStateDump.msgs = []
+					if sendDumps:
+						msgs.extend(dictValues(insnStateDump.msgs))
+					insnStateDump.msgs = {}
 
 					# Update OB1 cycle counter/divider.
 					insnStateDump.ob1Count += 1
@@ -1295,7 +1315,7 @@ class AwlSimServer(object): #+cdef
 
 				# Clear message queue.
 				if not insnStateDump.enabledLines:
-					insnStateDump.msgs = []
+					insnStateDump.msgs = {}
 
 				# Store OB1 divider.
 				insnStateDump.ob1Div = clamp(msg.ob1Div, 1, 1024 * 16)

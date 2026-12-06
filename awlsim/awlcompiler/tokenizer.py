@@ -170,6 +170,8 @@ class RawAwlCodeBlock(RawAwlBlock):
 	__slots__ = (
 		"insns",
 		"__labelSet",
+		"__openCallInsn",
+		"__openCallParamCount",
 		"vars_in",
 		"vars_out",
 		"vars_inout",
@@ -182,6 +184,8 @@ class RawAwlCodeBlock(RawAwlBlock):
 		RawAwlBlock.__init__(self, tree, index)
 		self.insns = []		# List of RawAwlInsn()s
 		self.__labelSet = None
+		self.__openCallInsn = None
+		self.__openCallParamCount = 0
 		# The block interface
 		self.vars_in = []	# List of RawAwlDataField()s for IN vars
 		self.vars_out = []	# List of RawAwlDataField()s for OUT vars
@@ -190,9 +194,30 @@ class RawAwlCodeBlock(RawAwlBlock):
 		self.vars_temp = []	# List of RawAwlDataField()s for TEMP vars
 		self.retTypeTokens = None
 
+	@staticmethod
+	def __isParamAssign(insn):
+		# "name := value" is only valid as a CALL parameter.
+		ops = insn.getOperators()
+		return not insn.hasLabel() and\
+		       len(ops) >= 2 and\
+		       ops[0] == ':='
+
 	def appendInsn(self, insn):
+		# Legacy S7 syntax: the parameters of a CALL follow on the
+		# next lines, one "name := value" per line, without parens.
+		if self.__openCallInsn is not None:
+			if self.__isParamAssign(insn):
+				ops = self.__openCallInsn.getOperators()
+				ops.append(',' if self.__openCallParamCount else '(')
+				ops.extend([insn.getName()] + insn.getOperators())
+				self.__openCallParamCount += 1
+				return
+			self.__openCallInsn = None
 		self.insns.append(insn)
 		self.__labelSet = None
+		if insn.getName().upper() == "CALL":
+			self.__openCallInsn = insn
+			self.__openCallParamCount = 0
 
 	def hasLabel(self, string):
 		if AwlName.isValidLabel(string):
@@ -560,7 +585,9 @@ class AwlParser(object):
 				if ((self.__inAnyHeaderOrGlobal() or self.__inVariableSection() or t.inParens) and\
 				    c in {'=', ':', '{', '}', '.'}) or\
 				   c in {',', '[', ']'} or\
-				   (c == '=' and len(t.tokens) == 1 and not t.curToken):
+				   (c == '=' and len(t.tokens) == 1 and not t.curToken) or\
+				   (c == ':' and cNext == '=') or\
+				   (c == '=' and t.curToken == ':'):
 					# Handle non-space token separators.
 					if (c == ':' and cNext == '=') or\
 					   (c == '.' and cNext == '.'):

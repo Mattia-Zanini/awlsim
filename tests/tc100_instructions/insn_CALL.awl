@@ -392,6 +392,23 @@ BEGIN
 	L		DB1.DBW 2
 	__ASSERT==	__ACCU 1,	9168
 
+	// Same call again, but with a parenthesis-less parameter list
+	// (legacy S7 syntax).
+	L		84
+	T		MW 42
+	L		984
+	T		DB1.DBW 2
+	CALL FC 5
+		INPVAR2		:=9976
+		INPVAR3		:= FALSE
+		INPVAR4		:= TRUE
+		INOUT0		:= MW 42
+		INOUT1		:= DB1.DBW 2 // DB1.VAR0
+	L		MW 42
+	__ASSERT==	__ACCU 1,	168
+	L		DB1.DBW 2
+	__ASSERT==	__ACCU 1,	9168
+
 	__ASSERT==	__AR 2,		P#42.0 // Check AR2 magic
 
 

@@ -786,7 +786,9 @@ class AwlOpTranslator(object):
 					try:
 						endIdx = rawOps.index(')', opDesc.fieldCount)
 					except ValueError:
-						raise AwlSimError("Missing closing parenthesis")
+						# Parenthesis-less CALL parameter
+						# list: it runs to the end.
+						endIdx = len(rawOps)
 					# Translate the call parameters
 					self.__translateParameterList(rawInsn,
 								      rawOps[opDesc.fieldCount + 1: endIdx])

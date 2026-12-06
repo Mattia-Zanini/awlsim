@@ -23,6 +23,8 @@ from __future__ import division, absolute_import, print_function, unicode_litera
 #from awlsim.common.cython_support cimport * #@cy
 from awlsim.common.compat import *
 
+import re
+
 from awlsim.core.symbolparser import SymTabParser, Symbol
 from awlsim.library.libselection import AwlLibEntrySelection
 
@@ -382,7 +384,12 @@ class ProjectTreeModel(QAbstractItemModel):
 
 		sources = getter()
 		if pos < 0:
-			pos = len(sources)
+			# Append at the sorted (alphabetical) position.
+			pos = 0
+			sortKey = self.__sourceSortKey(source)
+			while pos < len(sources) and\
+			      self.__sourceSortKey(sources[pos]) <= sortKey:
+				pos += 1
 		pos = min(pos, len(sources))
 		self.beginInsertRows(parentIndex, pos, pos)
 		try:
@@ -723,6 +730,30 @@ class ProjectTreeModel(QAbstractItemModel):
 			self.refreshProject()
 		return self.__project
 
+	@staticmethod
+	def __sourceSortKey(source):
+		# "Main" always comes first, the rest in natural order
+		# (FC6 < FC9 < FC10).
+		name = (source.name or "").lower()
+		key = [ (0, int(part)) if part.isdigit() else (1, part)
+			for part in re.split(r'(\d+)', name) ]
+		return (0 if name == "main" else 1, key)
+
+	def __sortSources(self):
+		"""Sort all project source lists alphabetically.
+		Order changes due to a rename or drag&drop last until the
+		next project load.
+		"""
+		project = self.__project
+		for getter, setter in (
+				(project.getAwlSources, project.setAwlSources),
+				(project.getFupSources, project.setFupSources),
+				(project.getKopSources, project.setKopSources),
+				(project.getSymTabSources, project.setSymTabSources)):
+			sources = getter()
+			sources.sort(key=self.__sourceSortKey)
+			setter(sources)
+
 	def __reset(self, project=None):
 		if not project:
 			project = Project(None) # Empty project
@@ -737,6 +768,7 @@ class ProjectTreeModel(QAbstractItemModel):
 						    b"END_ORGANIZATION_BLOCK\n"),
 			])
 		self.__project = project
+		self.__sortSources()
 		# The global settings override the ones stored in the project,
 		# so the editor setup survives a restart or a new project.
 		loadGlobalGuiSettings(self.__project.getGuiSettings(), self.__project)
@@ -760,6 +792,7 @@ class ProjectTreeModel(QAbstractItemModel):
 		self.beginResetModel()
 		try:
 			self.__project = project
+			self.__sortSources()
 			loadGlobalGuiSettings(project.getGuiSettings(), project) # global wins
 
 			# Close all possibly open edit windows.

@@ -536,17 +536,9 @@ class EditWidget(SourceCodeEdit):
 		return firstVisibleLine, lastVisibleLine
 
 	def __updateFont(self, font):
-		# Set the font for new text
-		fmt = self.currentCharFormat()
-		fmt.setFont(font)
-		self.setCurrentCharFormat(fmt)
-
-		# Reformat the existing text
-		cursor = self.textCursor()
-		cursor.select(QTextCursor.SelectionType.Document)
-		fmt = cursor.charFormat()
-		fmt.setFont(font)
-		cursor.setCharFormat(fmt)
+		# Set the font for new and existing text.
+		# This is not an undoable edit, so Ctrl+Z never reverts the font.
+		self.document().setDefaultFont(font)
 
 		# Set the font for other window elements
 		self.setFont(font)

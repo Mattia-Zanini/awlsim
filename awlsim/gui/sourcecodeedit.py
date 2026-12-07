@@ -238,6 +238,33 @@ class SourceCodeEdit(QPlainTextEdit):
 		except NotImplementedError as e:
 			return
 
+	def __deleteToLineStart(self):
+		"""Delete all characters left of the text cursor on its line.
+		A line that becomes empty is joined with the next line.
+		At the line start, the line is joined with the previous line.
+		"""
+		if self.isReadOnly():
+			return
+		cursor = self.textCursor()
+		cursor.movePosition(QTextCursor.MoveOperation.StartOfLine,
+				    QTextCursor.MoveMode.KeepAnchor)
+		if not cursor.hasSelection():
+			# Cursor is at the line start: join with the previous line.
+			if cursor.position() > 0:
+				cursor.deletePreviousChar()
+				self.setTextCursor(cursor)
+				self.__validate()
+			return
+		cursor.beginEditBlock()
+		cursor.removeSelectedText()
+		# The line is gone: also remove the line break.
+		# (Qt handles '\n' and '\r\n' internally.)
+		if not cursor.block().text() and cursor.block().next().isValid():
+			cursor.deleteChar()
+		cursor.endEditBlock()
+		self.setTextCursor(cursor)
+		self.__validate()
+
 	def _lineIsCommented(self, lineText):
 		raise NotImplementedError
 
@@ -262,6 +289,16 @@ class SourceCodeEdit(QPlainTextEdit):
 
 		if key == Qt.Key.Key_Slash and (mods & Qt.KeyboardModifier.ControlModifier):
 			self.__doBlockComment()
+			ev.accept()
+			return
+
+		lineDeleteMods = (Qt.KeyboardModifier.ControlModifier |
+				  Qt.KeyboardModifier.MetaModifier)
+		if key in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace) and\
+		   (mods & lineDeleteMods):
+			printVerbose("SourceCodeEdit: delete to line start "
+				     "(key=%s, mods=%s)" % (key, mods))
+			self.__deleteToLineStart()
 			ev.accept()
 			return
 

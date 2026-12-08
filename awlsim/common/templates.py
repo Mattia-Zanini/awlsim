@@ -307,6 +307,7 @@ DATA_BLOCK DB @@NR@@
 	AUTHOR		: Insert author name here
 	VERSION		: 0.1
 	STRUCT
+		// Fast syntax: val_1...3 : INT;  declares val_1, val_2 and val_3
 		dummy_byte1 : BYTE;	// First dummy byte
 		dummy_byte2 : BYTE;	// Second dummy byte
 	END_STRUCT;

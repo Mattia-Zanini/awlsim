@@ -26,6 +26,8 @@ from awlsim.common.compat import *
 from awlsim.gui.finddialog import *
 from awlsim.gui.util import *
 
+from awlsim.common.awlformatter import formatAwlText
+
 
 class AwlCommentHighlighter(QSyntaxHighlighter):
 	"""Highlight // comments in green."""
@@ -472,6 +474,38 @@ class SourceCodeEdit(QPlainTextEdit):
 		if ev.type() == QEvent.Type.ToolTip:
 			self.__toolTipEvent(ev)
 		return super(SourceCodeEdit, self).event(ev)
+
+	def __createContextMenu(self):
+		menu = self.createStandardContextMenu()
+		if not self.isReadOnly():
+			formatAction = QAction("Format Code", menu)
+			formatAction.triggered.connect(self.__formatCode)
+			actions = menu.actions()
+			menu.insertAction(actions[0] if actions else None, formatAction)
+		return menu
+
+	def contextMenuEvent(self, ev):
+		self.__createContextMenu().exec(ev.globalPos())
+
+	def __formatCode(self):
+		"""Reformat the whole source. This is a single undo step."""
+		if self.isReadOnly():
+			return
+		oldText = self.toPlainText()
+		newText = formatAwlText(oldText)
+		if newText == oldText:
+			printVerbose("SourceCodeEdit: code already formatted")
+			return
+		pos = self.textCursor().position()
+		cursor = QTextCursor(self.document())
+		cursor.beginEditBlock()
+		cursor.select(QTextCursor.SelectionType.Document)
+		cursor.insertText(newText)
+		cursor.endEditBlock()
+		cursor = self.textCursor()
+		cursor.setPosition(min(pos, len(newText)))
+		self.setTextCursor(cursor)
+		printVerbose("SourceCodeEdit: formatted code")
 
 	def __findText(self, replace=False):
 		if self.isReadOnly() and replace:

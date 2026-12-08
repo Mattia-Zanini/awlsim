@@ -356,7 +356,19 @@ class ProjectTreeModel(QAbstractItemModel):
 			self.endRemoveRows()
 		return True
 
-	def entryAdd(self, idxIdBase, source=None, pos=-1, parentWidget=None):
+	def __askSourceName(self, source, parentWidget):
+		"""Ask for a new source name.
+		Returns the name, or None if the dialog was cancelled.
+		"""
+		name, ok = QInputDialog.getText(parentWidget,
+			"Name for %s source" % source.SRCTYPE,
+			"Name for %s source" % source.SRCTYPE,
+			QLineEdit.EchoMode.Normal,
+			source.name)
+		return name if ok else None
+
+	def entryAdd(self, idxIdBase, source=None, pos=-1, parentWidget=None,
+		     promptName=False):
 		if idxIdBase == self.INDEXID_SRCS_AWL_BASE:
 			parentIdxId = self.INDEXID_SRCS_AWL
 			if not source:
@@ -378,6 +390,13 @@ class ProjectTreeModel(QAbstractItemModel):
 
 		if not source.name:
 			source.name = ">>> New source <<<"
+
+		if promptName:
+			# Ask for the name before inserting, so that the new
+			# source is inserted at its sorted position right away.
+			name = self.__askSourceName(source, parentWidget)
+			if name is not None:
+				source.name = name
 
 		getter, setter = self.sourceGetter(idxIdBase)
 		parentIndex = self.idToIndex(parentIdxId)
@@ -406,13 +425,7 @@ class ProjectTreeModel(QAbstractItemModel):
 			sources = getter()
 			source = sources[itemNr]
 			if newName is None:
-				newName, ok = QInputDialog.getText(parentWidget,
-					"Name for %s source" % source.SRCTYPE,
-					"Name for %s source" % source.SRCTYPE,
-					QLineEdit.EchoMode.Normal,
-					source.name)
-				if not ok:
-					newName = None
+				newName = self.__askSourceName(source, parentWidget)
 			if newName is not None:
 				# Set the new name in the project.
 				source.name = newName
@@ -425,8 +438,45 @@ class ProjectTreeModel(QAbstractItemModel):
 					mdiSubWin.updateTitle()
 
 				self.dataChanged.emit(index, index, (Qt.ItemDataRole.EditRole,))
+				self.__resortRenamedSource(idxIdBase, itemNr)
 				return True
 		return False
+
+	def __resortRenamedSource(self, idxIdBase, itemNr):
+		"""Move a renamed source to its sorted position.
+		The other sources keep their current order.
+		"""
+		getter, setter = self.sourceGetter(idxIdBase)
+		sources = getter()
+		source = sources[itemNr]
+		sortKey = self.__sourceSortKey(source)
+		others = sources[:itemNr] + sources[itemNr + 1:]
+		pos = 0
+		while pos < len(others) and\
+		      self.__sourceSortKey(others[pos]) <= sortKey:
+			pos += 1
+		if pos == itemNr:
+			return
+
+		oldSources = list(sources)
+		parentIndex = self.idToIndex(self.base2parentId[idxIdBase])
+		self.layoutAboutToBeChanged.emit()
+		try:
+			sources.pop(itemNr)
+			sources.insert(pos, source)
+			setter(sources)
+			newRows = { id(src): row for row, src in enumerate(sources) }
+			for oldIndex in self.persistentIndexList():
+				if (oldIndex.internalId() & self.INDEXID_BASE_MASK) != \
+				   idxIdBase:
+					continue
+				src = oldSources[oldIndex.internalId() - idxIdBase]
+				self.changePersistentIndex(oldIndex,
+					self.index(newRows[id(src)],
+						   oldIndex.column(),
+						   parentIndex))
+		finally:
+			self.layoutChanged.emit()
 
 	def entryIntegrate(self, index, parentWidget=None):
 		idxIdBase, idxId, itemNr = self.indexToId(index)
@@ -741,8 +791,7 @@ class ProjectTreeModel(QAbstractItemModel):
 
 	def __sortSources(self):
 		"""Sort all project source lists alphabetically.
-		Order changes due to a rename or drag&drop last until the
-		next project load.
+		Order changes due to drag&drop last until the next project load.
 		"""
 		project = self.__project
 		for getter, setter in (
@@ -1602,10 +1651,10 @@ class ProjectTreeView(QTreeView):
 			base = idxIdBase
 			if base == 0:
 				base = model.id2childBase[idxId]
-			newIndex = model.entryAdd(base, parentWidget=self)
+			newIndex = model.entryAdd(base, parentWidget=self,
+						  promptName=True)
 			if newIndex:
 				self.expand(index)
-				model.entryRename(newIndex, parentWidget=self)
 				model.entryActivate(newIndex, parentWidget=self)
 
 		# Source-remove handler

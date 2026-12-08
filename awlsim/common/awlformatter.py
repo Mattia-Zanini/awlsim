@@ -34,7 +34,8 @@ from awlsim.common.compat import *
 # aligned at column 26 (column 32 when a label is present).
 #
 # Everything that is not a tab-indented line inside a FUNCTION,
-# FUNCTION_BLOCK or ORGANIZATION_BLOCK body is left untouched.
+# FUNCTION_BLOCK or ORGANIZATION_BLOCK body is left untouched, except
+# that trailing whitespace is removed from every line.
 # shortcut: CALL parameter lines ('name := value') keep their original
 # indentation; revisit if they need normalizing.
 
@@ -179,8 +180,8 @@ def formatAwlText(text):
 		elif inBody and stripped and line[:1] == "\t":
 			newLine = _formatInsn(line)
 			out.append(newLine if newLine is not None else line.rstrip())
-		elif not stripped:
-			out.append(line)
 		else:
+			# Trailing whitespace is removed from every line,
+			# including blank and comment-only lines.
 			out.append(line.rstrip())
 	return "\n".join(out)

@@ -398,60 +398,10 @@ class ProjectFactory(XmlFactory):
 		if self.inProject:
 			if self.inCpu:
 				if tag.name == "specs":
-					nrAccus = tag.getAttrInt("nr_accus",
-							S7CPUSpecs.DEFAULT_NR_ACCUS)
-					nrTimers = tag.getAttrInt("nr_timers",
-							S7CPUSpecs.DEFAULT_NR_TIMERS)
-					nrCounters = tag.getAttrInt("nr_counters",
-							S7CPUSpecs.DEFAULT_NR_COUNTERS)
-					nrFlags = tag.getAttrInt("nr_flags",
-							S7CPUSpecs.DEFAULT_NR_FLAGS)
-					nrInputs = tag.getAttrInt("nr_inputs",
-							S7CPUSpecs.DEFAULT_NR_INPUTS)
-					nrOutputs = tag.getAttrInt("nr_outputs",
-							S7CPUSpecs.DEFAULT_NR_OUTPUTS)
-					nrLocalbytes = tag.getAttrInt("nr_localbytes",
-							S7CPUSpecs.DEFAULT_NR_LOCALBYTES)
-					parenStackSize = tag.getAttrInt("parenthesis_stack_size",
-							S7CPUSpecs.DEFAULT_PARENSTACK_SIZE)
-					callStackSize = tag.getAttrInt("call_stack_size",
-							S7CPUSpecs.DEFAULT_CALLSTACK_SIZE)
-					specs = project.getCpuSpecs()
-					specs.setNrAccus(nrAccus)
-					specs.setNrTimers(nrTimers)
-					specs.setNrCounters(nrCounters)
-					specs.setNrFlags(nrFlags)
-					specs.setNrInputs(nrInputs)
-					specs.setNrOutputs(nrOutputs)
-					specs.setNrLocalbytes(nrLocalbytes)
-					specs.setParenStackSize(parenStackSize)
-					specs.setCallStackSize(callStackSize)
-					self.inCpuSpecs = True
+					self.__parseCpuSpecs(tag)
 					return
 				elif tag.name == "config":
-					clockMem = tag.getAttrInt("clock_memory_byte",
-								  S7CPUConfig.DEFAULT_CLOCKMEM)
-					mnemonics = tag.getAttrInt("mnemonics",
-								   S7CPUConfig.DEFAULT_MNEMONICS)
-					cycleTimeLimitUs = tag.getAttrInt("cycle_time_limit_us",
-							S7CPUConfig.DEFAULT_CYCLETIMELIMIT_US)
-					cycleTimeTargetUs = tag.getAttrInt("cycle_time_target_us",
-							S7CPUConfig.DEFAULT_CYCLETIMETARGET_US)
-					runTimeLimitUs = tag.getAttrInt("run_time_limit_us",
-							S7CPUConfig.DEFAULT_RUNTIMELIMIT_US)
-					obStartEn = tag.getAttrBool("ob_startinfo_enable",
-							S7CPUConfig.DEFAULT_OBSTARTINFO_EN)
-					extInsnsEn = tag.getAttrBool("ext_insns_enable",
-							S7CPUConfig.DEFAULT_EXTINSNS_EN)
-					conf = project.getCpuConf()
-					conf.setClockMemByte(clockMem)
-					conf.setConfiguredMnemonics(mnemonics)
-					conf.setCycleTimeLimitUs(cycleTimeLimitUs)
-					conf.setCycleTimeTargetUs(cycleTimeTargetUs)
-					conf.setRunTimeLimitUs(runTimeLimitUs)
-					conf.setExtInsnsEn(extInsnsEn)
-					conf.setOBStartinfoEn(obStartEn)
-					self.inCpuConf = True
+					self.__parseCpuConfig(tag)
 					return
 			elif self.inLangAwl:
 				if tag.name == "source":
@@ -551,6 +501,64 @@ class ProjectFactory(XmlFactory):
 				self.inProject = True
 				return
 		XmlFactory.parser_beginTag(self, tag)
+
+	def __parseCpuSpecs(self, tag):
+		project = self.project
+		nrAccus = tag.getAttrInt("nr_accus",
+				S7CPUSpecs.DEFAULT_NR_ACCUS)
+		nrTimers = tag.getAttrInt("nr_timers",
+				S7CPUSpecs.DEFAULT_NR_TIMERS)
+		nrCounters = tag.getAttrInt("nr_counters",
+				S7CPUSpecs.DEFAULT_NR_COUNTERS)
+		nrFlags = tag.getAttrInt("nr_flags",
+				S7CPUSpecs.DEFAULT_NR_FLAGS)
+		nrInputs = tag.getAttrInt("nr_inputs",
+				S7CPUSpecs.DEFAULT_NR_INPUTS)
+		nrOutputs = tag.getAttrInt("nr_outputs",
+				S7CPUSpecs.DEFAULT_NR_OUTPUTS)
+		nrLocalbytes = tag.getAttrInt("nr_localbytes",
+				S7CPUSpecs.DEFAULT_NR_LOCALBYTES)
+		parenStackSize = tag.getAttrInt("parenthesis_stack_size",
+				S7CPUSpecs.DEFAULT_PARENSTACK_SIZE)
+		callStackSize = tag.getAttrInt("call_stack_size",
+				S7CPUSpecs.DEFAULT_CALLSTACK_SIZE)
+		specs = project.getCpuSpecs()
+		specs.setNrAccus(nrAccus)
+		specs.setNrTimers(nrTimers)
+		specs.setNrCounters(nrCounters)
+		specs.setNrFlags(nrFlags)
+		specs.setNrInputs(nrInputs)
+		specs.setNrOutputs(nrOutputs)
+		specs.setNrLocalbytes(nrLocalbytes)
+		specs.setParenStackSize(parenStackSize)
+		specs.setCallStackSize(callStackSize)
+		self.inCpuSpecs = True
+
+	def __parseCpuConfig(self, tag):
+		project = self.project
+		clockMem = tag.getAttrInt("clock_memory_byte",
+					  S7CPUConfig.DEFAULT_CLOCKMEM)
+		mnemonics = tag.getAttrInt("mnemonics",
+					   S7CPUConfig.DEFAULT_MNEMONICS)
+		cycleTimeLimitUs = tag.getAttrInt("cycle_time_limit_us",
+				S7CPUConfig.DEFAULT_CYCLETIMELIMIT_US)
+		cycleTimeTargetUs = tag.getAttrInt("cycle_time_target_us",
+				S7CPUConfig.DEFAULT_CYCLETIMETARGET_US)
+		runTimeLimitUs = tag.getAttrInt("run_time_limit_us",
+				S7CPUConfig.DEFAULT_RUNTIMELIMIT_US)
+		obStartEn = tag.getAttrBool("ob_startinfo_enable",
+				S7CPUConfig.DEFAULT_OBSTARTINFO_EN)
+		extInsnsEn = tag.getAttrBool("ext_insns_enable",
+				S7CPUConfig.DEFAULT_EXTINSNS_EN)
+		conf = project.getCpuConf()
+		conf.setClockMemByte(clockMem)
+		conf.setConfiguredMnemonics(mnemonics)
+		conf.setCycleTimeLimitUs(cycleTimeLimitUs)
+		conf.setCycleTimeTargetUs(cycleTimeTargetUs)
+		conf.setRunTimeLimitUs(runTimeLimitUs)
+		conf.setExtInsnsEn(extInsnsEn)
+		conf.setOBStartinfoEn(obStartEn)
+		self.inCpuConf = True
 
 	def parser_endTag(self, tag):
 		if self.inProject:

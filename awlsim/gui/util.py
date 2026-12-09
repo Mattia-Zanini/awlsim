@@ -347,6 +347,11 @@ class MessageBox(QDialog):
 		if exception.getSeenByUser() or cls.awlSimErrorBlocked:
 			return QDialog.DialogCode.Accepted
 		exception.setSeenByUser()
+		# Also write it to stderr: the dialog is not visible when the
+		# GUI runs remotely or its output is redirected to a log file.
+		printError(exception.getReport(True))
+		if description:
+			printError("  " + description)
 		def maketext(verbose):
 			text = "An exception occurred:"
 			if description:

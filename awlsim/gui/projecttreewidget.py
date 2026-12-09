@@ -826,7 +826,10 @@ class ProjectTreeModel(QAbstractItemModel):
 		try:
 			self.__project = project
 			self.__sortSources()
-			loadGlobalGuiSettings(project.getGuiSettings(), project) # global wins
+			# Only the editor settings are global. The CPU setup of a
+			# loaded project file must win: overriding it (e.g.
+			# ext_insns_enable) makes the project fail to compile.
+			loadGlobalGuiSettings(project.getGuiSettings())
 
 			# Close all possibly open edit windows.
 			editMdiArea = self.editMdiArea

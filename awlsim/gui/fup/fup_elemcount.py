@@ -128,7 +128,7 @@ class FupElem_CUD_factory(FupElem_factory):
 				])
 		]
 
-class FupElem_CUD(FupElem):
+class FupElem_CUD(FupElem_ConnRowsWithHeader):
 	"""FUP/FBD S7 counter box.
 	"""
 
@@ -176,54 +176,6 @@ class FupElem_CUD(FupElem):
 			self.outputs.append(FupConnOut(self, text="ENO"))
 
 		self.bodyOper = FupElem_EmbeddedOper(parentElem=self)
-
-	# Overridden method. For documentation see base class.
-	def getAreaViaPixCoord(self, pixelX, pixelY):
-		if self.grid:
-			cellWidth = self.grid.cellPixWidth
-			cellHeight = self.grid.cellPixHeight
-			totalWidth = cellWidth
-			totalHeight = cellHeight * self.height
-			xpad, ypad = self._xpadding, self._ypadding
-
-			if pixelY >= ypad and pixelY < cellHeight and\
-			   pixelX >= xpad and pixelX < cellWidth - xpad:
-				return self.AREA_BODYOPER, 0
-
-			if pixelY >= cellHeight + ypad and\
-			   pixelY < totalHeight - ypad:
-				if pixelX < xpad:
-					# inputs
-					idx = (pixelY // cellHeight) - self.headerHeight
-					if idx >= 0 and idx < len(self.inputs):
-						return self.AREA_INPUT, idx
-				elif pixelX >= totalWidth - xpad:
-					# outputs
-					idx = pixelY // cellHeight
-					height = self.height
-					first = height - len(self.outputs)
-					if idx >= first and idx < height:
-						idx -= first
-						return self.AREA_OUTPUT, idx
-				else:
-					# body
-					return self.AREA_BODY, 0
-		return self.AREA_NONE, 0
-
-	# Overridden method. For documentation see base class.
-	def getConnRelCoords(self, conn):
-		x, y = 0, -1
-		if conn.IN:
-			y = self.inputs.index(conn)
-			if y >= 0:
-				y += self.headerHeight
-		elif conn.OUT:
-			y = self.outputs.index(conn)
-			if y >= 0:
-				y = self.height - len(self.outputs) + y
-		if x >= 0 and y >= 0:
-			return x, y
-		return FupElem.getConnRelCoords(self, conn)
 
 	@property
 	def headerHeight(self):

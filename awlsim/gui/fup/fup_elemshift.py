@@ -97,7 +97,7 @@ class FupElem_SHIFT_factory(FupElem_factory):
 				])
 		]
 
-class FupElem_SHIFT(FupElem):
+class FupElem_SHIFT(FupElem_ConnRows):
 	"""Shift FUP/FBD element base class"""
 
 	factory			= FupElem_SHIFT_factory
@@ -171,47 +171,6 @@ class FupElem_SHIFT(FupElem):
 		if ok:
 			self.__renumberConns()
 		return ok
-
-	# Overridden method. For documentation see base class.
-	def getAreaViaPixCoord(self, pixelX, pixelY):
-		if self.grid:
-			cellWidth = self.grid.cellPixWidth
-			cellHeight = self.grid.cellPixHeight
-			totalWidth = cellWidth
-			totalHeight = cellHeight * self.height
-			xpad, ypad = self._xpadding, self._ypadding
-			if pixelY >= ypad and\
-			   pixelY < totalHeight - ypad:
-				if pixelX < xpad:
-					# inputs
-					idx = pixelY // cellHeight
-					lastIdx = len(self.inputs) - 1
-					if idx <= lastIdx:
-						return self.AREA_INPUT, idx
-				elif pixelX >= totalWidth - xpad:
-					# outputs
-					idx = pixelY // cellHeight
-					firstIdx = self.height - len(self.outputs)
-					if idx >= firstIdx:
-						idx -= firstIdx
-						return self.AREA_OUTPUT, idx
-				else:
-					# body
-					return self.AREA_BODY, 0
-		return self.AREA_NONE, 0
-
-	# Overridden method. For documentation see base class.
-	def getConnRelCoords(self, conn):
-		x, y = 0, -1
-		if conn.IN:
-			y = self.inputs.index(conn)
-		elif conn.OUT:
-			y = self.outputs.index(conn)
-			if y >= 0:
-				y = self.height - len(self.outputs) + y
-		if x >= 0 and y >= 0:
-			return x, y
-		return FupElem.getConnRelCoords(self, conn)
 
 	# Overridden method. For documentation see base class.
 	@property

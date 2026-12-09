@@ -23,6 +23,7 @@ include QUICK-START.html
 include QUICK-START.md
 include README.html
 include README.md
+include README-old.md
 include TODO.html
 include TODO.md
 include awlsim-covreport

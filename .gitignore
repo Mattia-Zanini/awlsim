@@ -34,6 +34,7 @@ __pycache__/
 .agents/
 .swarm/
 CLAUDE.md
+AGENTS.md
 
 # Claude Code / claude-flow
 .claude/

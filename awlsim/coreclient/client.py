@@ -72,6 +72,18 @@ class AwlSimClient(object):
 		self.__timeoutFactor = 2.0 if isPyPy else 1.0
 		self.__msgWaiters = []
 
+	@classmethod
+	def __isPortListening(cls, host, port):
+		"""Check whether something is listening on host:port.
+		"""
+		try:
+			sock = socket.create_connection((host, int(port)),
+							timeout=0.5)
+		except SocketErrors:
+			return False
+		sock.close()
+		return True
+
 	def spawnServer(self,
 			interpreter=None,
 			serverExecutable=None,
@@ -117,6 +129,15 @@ class AwlSimClient(object):
 
 		actualListenPort = None
 		for port in toList(listenPort):
+			if self.__isPortListening(listenHost, port):
+				# Something is already listening on this port, most
+				# likely a core server left over by a previous run.
+				# Spawning here would make the server exit with
+				# "Address already in use" and we would then talk to
+				# that foreign server. Skip the port instead.
+				printVerbose("spawnServer: port %s:%d is already in use, "
+					     "skipping" % (listenHost, port))
+				continue
 			if serverExecutable:
 				for serverExe in toList(serverExecutable):
 					if not findExecutable(serverExe):

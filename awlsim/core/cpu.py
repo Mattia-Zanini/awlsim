@@ -1374,6 +1374,11 @@ class S7CPU(object): #+cdef
 		if self.padCycleTime > 0.0:
 			self.__sleep(self.padCycleTime)
 
+	# Set the function used to sleep the cycle padding.
+	# sleepFunc -> A function(seconds), or None to use time.sleep().
+	def setSleepFunc(self, sleepFunc): #+cdef
+		self.__sleep = sleepFunc or time.sleep
+
 	# Returns 'self.now' as 31 bit millisecond representation.
 	# That is data type 'TIME'.
 	# The returned value will always be positive and wrap

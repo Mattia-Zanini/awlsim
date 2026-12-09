@@ -301,6 +301,7 @@ class AwlSimServer(object): #+cdef
 		self.__sock2client = {}
 
 		self.__sim = AwlSim()
+		self.__sim.cpu.setSleepFunc(self.__sleepCyclePadding)
 		self.setCycleExitHook(None)
 
 		# Container of loaded and managed AwlSource()s
@@ -510,6 +511,19 @@ class AwlSimServer(object): #+cdef
 		"""Lock all memory, if required.
 		"""
 		AwlSimMLock.lockMemory(allowMLock)
+
+	def __sleepCyclePadding(self, seconds):
+		"""Sleep for the cycle padding, but keep handling client
+		communication in between. The padding can be long (hundreds
+		of milliseconds); blocking it would delay every reply by up
+		to one PLC cycle and pile up the client requests."""
+		end = monotonic_time() + seconds
+		while True:
+			self.__handleCommunication()
+			remaining = end - monotonic_time()
+			if remaining <= 0.0:
+				break
+			time.sleep(min(remaining, 0.01))
 
 	def __yieldHostCPU(self): #@nocy
 #@cy	cdef void __yieldHostCPU(self):
@@ -1459,15 +1473,17 @@ class AwlSimServer(object): #+cdef
 		self.__clientRemove(client)
 
 	def __handleClientComm(self, client): #+cdef
+		"""Handle one message from the client.
+		Returns True, if a message was handled."""
 		flags = self.RXFLG_EXFATAL
 		try:
 			msg = client.transceiver.receive(0.0)
 			if not msg:
-				return
+				return False
 			if msg.msgId not in self.__msgRxHandlers:
 				printWarning("Received unsupported "
 					     "message 0x%02X" % msg.msgId)
-				return
+				return False
 			handler, flags = self.__msgRxHandlers[msg.msgId]
 			handler(self, client, msg)
 		except AwlSimError as e:
@@ -1478,7 +1494,12 @@ class AwlSimServer(object): #+cdef
 			raise e
 		except TransferError as e:
 			self.__clientCommTransferError(e, client)
-			return
+			return False
+		return True
+
+	# Upper bound for messages handled per client and cycle.
+	# Keeps a flooding client from starving the PLC cycle.
+	MAX_RX_MSGS_PER_CYCLE = 500
 
 	def __handleSocketComm(self, sockList): #@nocy
 #@cy	cdef __handleSocketComm(self, list sockList):
@@ -1486,7 +1507,13 @@ class AwlSimServer(object): #+cdef
 			sockList.remove(self.__socket)
 			self.__accept()
 		for sock in sockList:
-			self.__handleClientComm(self.__sock2client[sock.fileno()])
+			client = self.__sock2client[sock.fileno()]
+			# Drain the whole queue. Handling only one message per
+			# cycle makes the requests pile up, if the cycle padding
+			# is long, and the clients time out in the end.
+			for __ in range(self.MAX_RX_MSGS_PER_CYCLE):
+				if not self.__handleClientComm(client):
+					break
 
 	def __selectException(self):
 		raise AwlSimError("AwlSimServer: Communication error. "

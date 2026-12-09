@@ -864,6 +864,12 @@ class GuiAwlSimClient(GuiAwlSimClient_LowLevel):
 				except AwlSimError as e:
 					MessageBox.handleAwlSimError(self.__mainWindow,
 						"Could not stop CPU", e)
+					# The connection is unusable (e.g. the reply
+					# timed out). Disconnect instead of leaving the
+					# GUI blocked on every further request.
+					with MessageBox.awlSimErrorBlocked:
+						self.action_goOffline()
+					return False
 
 			self.guiRunState.setState(GuiRunState.STATE_ONLINE)
 

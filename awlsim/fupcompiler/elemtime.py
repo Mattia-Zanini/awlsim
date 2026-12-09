@@ -98,22 +98,6 @@ class FupCompiler_ElemTime(FupCompiler_Elem):
 			return FupCompiler_Conn.TYPE_ACCU
 		return FupCompiler_Conn.TYPE_UNKNOWN
 
-	def _getBodyOper(self):
-		"""Get the body operand.
-		"""
-		if len(self.subElems) != 1:
-			raise FupElemError("Invalid body operator in '%s'" % (
-				str(self)),
-				self)
-		subElem = getany(self.subElems)
-		if not subElem.isType(FupCompiler_Elem.TYPE_OPERAND,
-				      FupCompiler_ElemOper.SUBTYPE_EMBEDDED):
-			raise FupElemError("Body operator element '%s' "
-				"is of invalid type." % (
-				str(subElem)),
-				self)
-		return subElem
-
 	def compileConn(self, conn, desiredTarget, inverted=False):
 		if not self.enabled:
 			return []

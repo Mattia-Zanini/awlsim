@@ -342,6 +342,23 @@ class FupCompiler_Elem(FupCompiler_BaseObj):
 				self)
 		return connections[0]
 
+	def _getBodyOper(self):
+		"""Get the embedded body operand element.
+		"""
+		from awlsim.fupcompiler.elemoper import FupCompiler_ElemOper
+		if len(self.subElems) != 1:
+			raise FupElemError("Invalid body operator in '%s'" % (
+				str(self)),
+				self)
+		subElem = getany(self.subElems)
+		if not subElem.isType(self.TYPE_OPERAND,
+				      FupCompiler_ElemOper.SUBTYPE_EMBEDDED):
+			raise FupElemError("Body operator element '%s' "
+				"is of invalid type." % (
+				str(subElem)),
+				self)
+		return subElem
+
 	MAIN_RESULT = 42
 
 	def _storeToTemp(self, dataTypeName, insnClass, connections):

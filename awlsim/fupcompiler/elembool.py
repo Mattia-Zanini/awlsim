@@ -94,22 +94,6 @@ class FupCompiler_ElemBool(FupCompiler_Elem):
 					  subType=subType, content=content,
 					  **kwargs)
 
-	def _getBodyOper(self):
-		"""Get the body operand.
-		"""
-		if len(self.subElems) != 1:
-			raise FupElemError("Invalid body operator in '%s'" % (
-				str(self)),
-				self)
-		subElem = getany(self.subElems)
-		if not subElem.isType(FupCompiler_Elem.TYPE_OPERAND,
-				      FupCompiler_ElemOper.SUBTYPE_EMBEDDED):
-			raise FupElemError("Body operator element '%s' "
-				"is of invalid type." % (
-				str(subElem)),
-				self)
-		return subElem
-
 	def getOutConn(self):
 		outConnections = list(self.outConnections)
 		if len(outConnections) != 1:

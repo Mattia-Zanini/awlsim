@@ -146,11 +146,14 @@ class GuiSettingsFactory(XmlFactory):
 				pasteAutoIndent = tag.getAttrBool("paste_autoindent", True)
 				validation = tag.getAttrBool("validation", True)
 				font = tag.getAttr("font", "")
+				lastActiveSource = tag.getAttr("last_active_source", None)
 				guiSettings.setEditorAutoIndentEn(autoIndent)
 				guiSettings.setEditorPasteIndentEn(pasteAutoIndent)
 				guiSettings.setEditorValidationEn(validation)
 				if font:
 					guiSettings.setEditorFont(font)
+				if lastActiveSource is not None:
+					guiSettings.setLastActiveSourceIdent(lastActiveSource)
 				self.inEditor = True
 				return
 			elif tag.name == "cpu_view":
@@ -196,6 +199,7 @@ class GuiSettingsFactory(XmlFactory):
 			"paste_autoindent"	: str(int(guiSettings.getEditorPasteIndentEn())),
 			"validation"		: str(int(guiSettings.getEditorValidationEn())),
 			"font"			: str(guiSettings.getEditorFont()),
+			"last_active_source"	: str(guiSettings.getLastActiveSourceIdent() or ""),
 		}))
 
 		for cpuViewSettings in guiSettings.getCpuStateViewSettingsList():
@@ -765,13 +769,15 @@ class GuiSettings(object):
 		     editorValidationEn=True,
 		     editorFont="",
 		     cpuStateViewSettingsList=None,
-		     preDownloadValidationEn=True):
+		     preDownloadValidationEn=True,
+		     lastActiveSourceIdent=None):
 		self.setEditorAutoIndentEn(editorAutoIndentEn)
 		self.setEditorPasteIndentEn(editorPasteIndentEn)
 		self.setEditorValidationEn(editorValidationEn)
 		self.setEditorFont(editorFont)
 		self.setCpuStateViewSettingsList(cpuStateViewSettingsList)
 		self.setPreDownloadValidationEn(preDownloadValidationEn)
+		self.setLastActiveSourceIdent(lastActiveSourceIdent)
 
 	def setEditorAutoIndentEn(self, editorAutoIndentEn):
 		self.editorAutoIndentEn = bool(editorAutoIndentEn)
@@ -808,6 +814,12 @@ class GuiSettings(object):
 
 	def getPreDownloadValidationEn(self):
 		return self.preDownloadValidationEn
+
+	def setLastActiveSourceIdent(self, lastActiveSourceIdent):
+		self.lastActiveSourceIdent = lastActiveSourceIdent
+
+	def getLastActiveSourceIdent(self):
+		return self.lastActiveSourceIdent
 
 class CoreLinkSettings(object):
 	factory			= CoreLinkSettingsFactory

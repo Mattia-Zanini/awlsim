@@ -230,6 +230,19 @@ class MainWidget(QWidget):
 
 		self.getProject().getGuiSettings().setCpuStateViewSettingsList(settingsList)
 
+	def __updateLastActiveSource(self):
+		"""Store the ident hash of the last active AWL/STL source window.
+		"""
+		guiSettings = self.getProject().getGuiSettings()
+		# Keep the stored source if another window type is active.
+		ident = guiSettings.getLastActiveSourceIdent()
+		mdiSubWin = self.editMdiArea.activeOpenSubWindow
+		if mdiSubWin and mdiSubWin.TYPE == mdiSubWin.TYPE_AWL:
+			source = mdiSubWin.getSource()
+			if source:
+				ident = source.identHashStr
+		guiSettings.setLastActiveSourceIdent(ident)
+
 	def newFile(self, filename=None):
 		if isWinStandalone:
 			executableName = "awlsim-gui.exe"
@@ -301,6 +314,12 @@ class MainWidget(QWidget):
 					# If the project has multiple viewSettings, all but the
 					# last one will be lost.
 					self.getCpuWidget().stateMdi.loadFromCpuStateViewSettings(viewSettings)
+				lastActiveIdent = guiSettings.getLastActiveSourceIdent()
+				if lastActiveIdent:
+					for source in self.getProject().getAwlSources():
+						if source.identHashStr == lastActiveIdent:
+							self.editMdiArea.newWin_AWL(source)
+							break
 			except AwlSimError as e:
 				printError("Failed to load project file '%s': %s" % (
 					filename, str(e)))
@@ -329,6 +348,7 @@ class MainWidget(QWidget):
 	def saveFile(self, filename):
 		try:
 			self.__updateCpuViewConfig()
+			self.__updateLastActiveSource()
 			res = self.projectTreeModel.saveProjectFile(filename, self)
 			if res == 0: # Failure
 				return False

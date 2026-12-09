@@ -238,32 +238,6 @@ class ProjectTreeModel(QAbstractItemModel):
 			mdiSubWin.sourceChanged.connect(
 				lambda: self.__handleMdiSubWinSourceChanged(mdiSubWin))
 
-		if idxId == self.INDEXID_CPU:
-			self.mainWidget.cpuConfig()
-			return True
-		elif idxId == self.INDEXID_CONN:
-			self.mainWidget.linkConfig()
-			return True
-		elif idxId == self.INDEXID_HW:
-			self.mainWidget.hwmodConfig()
-			return True
-		elif idxId == self.INDEXID_GUICONF:
-			self.mainWidget.guiConfig()
-			return True
-		elif idxId == self.INDEXID_SRCS_LIBSEL:
-			libSelMdiSubWin = self.__libSelMdiSubWin
-			if libSelMdiSubWin:
-				editMdiArea.setActiveSubWindow(libSelMdiSubWin)
-			else:
-				libSelections = project.getLibSelections()
-				def removeLibSelMdiSubWin(w):
-					self.__libSelMdiSubWin = None
-				libSelMdiSubWin = editMdiArea.newWin_Libsel(libSelections)
-				libSelMdiSubWin.closed.connect(removeLibSelMdiSubWin)
-				self.__libSelMdiSubWin = libSelMdiSubWin
-				connectMdiSubWinSignals(libSelMdiSubWin)
-			return True
-
 		def handleSourceWindowActivation(sources, makeNewWin):
 			source = sources[itemNr]
 			mdiSubWin = source.userData.get("gui-edit-window")
@@ -277,43 +251,53 @@ class ProjectTreeModel(QAbstractItemModel):
 				source.userData["gui-edit-window"] = mdiSubWin
 				connectMdiSubWinSignals(mdiSubWin)
 
-		if idxIdBase == self.INDEXID_SRCS_AWL_BASE:
-			handleSourceWindowActivation(
-				sources=project.getAwlSources(),
-				makeNewWin=lambda source: editMdiArea.newWin_AWL(source))
+		configActions = {
+			self.INDEXID_CPU	: self.mainWidget.cpuConfig,
+			self.INDEXID_CONN	: self.mainWidget.linkConfig,
+			self.INDEXID_HW		: self.mainWidget.hwmodConfig,
+			self.INDEXID_GUICONF	: self.mainWidget.guiConfig,
+		}
+		if idxId in configActions:
+			configActions[idxId]()
 			return True
-		elif idxIdBase == self.INDEXID_SRCS_FUP_BASE:
-			handleSourceWindowActivation(
-				sources=project.getFupSources(),
-				makeNewWin=lambda source: editMdiArea.newWin_FUP(source))
+		if idxId == self.INDEXID_SRCS_LIBSEL:
+			libSelMdiSubWin = self.__libSelMdiSubWin
+			if libSelMdiSubWin:
+				editMdiArea.setActiveSubWindow(libSelMdiSubWin)
+			else:
+				def removeLibSelMdiSubWin(w):
+					self.__libSelMdiSubWin = None
+				libSelMdiSubWin = editMdiArea.newWin_Libsel(
+					project.getLibSelections())
+				libSelMdiSubWin.closed.connect(removeLibSelMdiSubWin)
+				self.__libSelMdiSubWin = libSelMdiSubWin
+				connectMdiSubWinSignals(libSelMdiSubWin)
 			return True
-		elif idxIdBase == self.INDEXID_SRCS_KOP_BASE:
-			handleSourceWindowActivation(
-				sources=project.getKopSources(),
-				makeNewWin=lambda source: editMdiArea.newWin_KOP(source))
-			return True
-		elif idxIdBase == self.INDEXID_SRCS_SYMTAB_BASE:
-			handleSourceWindowActivation(
-				sources=project.getSymTabSources(),
-				makeNewWin=lambda source: editMdiArea.newWin_SymTab(source))
+
+		sourceTypes = {
+			self.INDEXID_SRCS_AWL_BASE	: (project.getAwlSources,
+							   editMdiArea.newWin_AWL),
+			self.INDEXID_SRCS_FUP_BASE	: (project.getFupSources,
+							   editMdiArea.newWin_FUP),
+			self.INDEXID_SRCS_KOP_BASE	: (project.getKopSources,
+							   editMdiArea.newWin_KOP),
+			self.INDEXID_SRCS_SYMTAB_BASE	: (project.getSymTabSources,
+							   editMdiArea.newWin_SymTab),
+		}
+		if idxIdBase in sourceTypes:
+			getSources, makeNewWin = sourceTypes[idxIdBase]
+			handleSourceWindowActivation(getSources(), makeNewWin)
 			return True
 
 		# If an empty source container is activated,
 		# we add a new source to that container and activate it.
-		addNew = False
-		if idxId == self.INDEXID_SRCS_AWL:
-			if not project.getAwlSources():
-				addNew = True
-		elif idxId == self.INDEXID_SRCS_FUP:
-			if not project.getFupSources():
-				addNew = True
-		elif idxId == self.INDEXID_SRCS_KOP:
-			if not project.getKopSources():
-				addNew = True
-		elif idxId == self.INDEXID_SRCS_SYMTAB:
-			if not project.getSymTabSources():
-				addNew = True
-		if addNew:
+		containerSources = {
+			self.INDEXID_SRCS_AWL	: project.getAwlSources,
+			self.INDEXID_SRCS_FUP	: project.getFupSources,
+			self.INDEXID_SRCS_KOP	: project.getKopSources,
+			self.INDEXID_SRCS_SYMTAB	: project.getSymTabSources,
+		}
+		if idxId in containerSources and not containerSources[idxId]():
 			newIndex = self.entryAdd(self.id2childBase[idxId],
 						 parentWidget=parentWidget)
 			self.entryActivate(newIndex, parentWidget=parentWidget)

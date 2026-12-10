@@ -273,7 +273,6 @@ class FupDrawWidget(QWidget):
 		self.__draggedConn = None
 
 		self.__zoom = 1.0
-		self.__wheelSteps = 0.0
 		self.__showZoomLevel = False
 		self.__suppressZoomLevel = False
 		self.__showZoomLevelTimer = QTimer(self)
@@ -1004,16 +1003,13 @@ class FupDrawWidget(QWidget):
 			numDegrees = ev.angleDelta().y() / 8
 			numSteps = numDegrees / 15
 
-			self.__wheelSteps += numSteps
-			self.__zoom += self.__wheelSteps / 10.0
-			self.__wheelSteps = self.__wheelSteps % 1.0
+			self.__zoom += numSteps / 10.0
 
 			self.__handleZoomChange()
 
 			ev.accept()
 			return
 		else:
-			self.__wheelSteps = 0.0
 			ev.ignore()
 		QWidget.wheelEvent(self, ev)
 

@@ -260,7 +260,6 @@ class FupElem_ASSIGN(FupElem_OPERAND):
 		if not self.grid:
 			return
 		cellWidth = self.grid.cellPixWidth
-		cellHeight = self.grid.cellPixHeight
 		xpad, ypad = self._xpadding, self._ypadding
 		elemWidth = cellWidth
 
@@ -268,7 +267,7 @@ class FupElem_ASSIGN(FupElem_OPERAND):
 		FupElem_OPERAND.draw(self, painter)
 
 		# Draw input connection
-		y = (self.height - 1) * cellHeight + (cellHeight // 2)
+		y = self.inputs[0].relPixCoords[1]
 		painter.setPen(self._connPen
 			       if len(self.inputs) and self.inputs[0].wire
 			       else self._connOpenPen)
@@ -293,7 +292,6 @@ class FupElem_LOAD(FupElem_OPERAND):
 		if not self.grid:
 			return
 		cellWidth = self.grid.cellPixWidth
-		cellHeight = self.grid.cellPixHeight
 		xpad = self._xpadding
 		ypad = self._ypadding
 		elemWidth = cellWidth
@@ -302,7 +300,7 @@ class FupElem_LOAD(FupElem_OPERAND):
 		FupElem_OPERAND.draw(self, painter)
 
 		# Draw output connection
-		y = (self.height - 1) * cellHeight + (cellHeight // 2)
+		y = self.outputs[0].relPixCoords[1]
 		painter.setPen(self._connPen
 			       if len(self.outputs) and self.outputs[0].wire
 			       else self._connOpenPen)

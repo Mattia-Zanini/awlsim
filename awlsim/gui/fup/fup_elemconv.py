@@ -181,9 +181,9 @@ class FupElem_CONV(FupElem):
 					self.BODY_CORNER_RADIUS)
 
 		# Draw inputs
-		for i, conn in enumerate(self.inputs):
+		for conn in self.inputs:
 			x = conn.drawOffset
-			y = (i * cellHeight) + (cellHeight // 2)
+			y = conn.relPixCoords[1]
 			if conn.isConnected:
 				painter.setPen(self._connPen)
 			else:
@@ -191,9 +191,9 @@ class FupElem_CONV(FupElem):
 			painter.drawLine(x, y, xpad, y)
 
 		# Draw outputs
-		for i, conn in enumerate(self.outputs):
+		for conn in self.outputs:
 			x = cellWidth - conn.drawOffset
-			y = (i * cellHeight) + (cellHeight // 2)
+			y = conn.relPixCoords[1]
 			if conn.isConnected:
 				painter.setPen(self._connPen)
 			else:

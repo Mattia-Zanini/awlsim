@@ -211,11 +211,9 @@ class FupElem_MOVE(FupElem):
 
 		# Draw inputs
 		painter.setFont(self.getFont(8))
-		for i, conn in enumerate(self.inputs):
-			cellIdx = i + 1 # skip header
-
+		for conn in self.inputs:
 			x = conn.drawOffset
-			y = (cellIdx * cellHeight) + (cellHeight // 2)
+			y = conn.relPixCoords[1]
 			if conn.isConnected or conn.text == "EN":
 				painter.setPen(self._connPen)
 			else:
@@ -223,7 +221,7 @@ class FupElem_MOVE(FupElem):
 			painter.drawLine(x, y, xpad, y)
 
 			x = xpad + 2
-			y = (cellIdx * cellHeight)
+			y = conn.relPixCoords[1] - (cellHeight // 2)
 			painter.drawText(x, y,
 					 elemWidth, cellHeight,
 					 Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
@@ -231,11 +229,9 @@ class FupElem_MOVE(FupElem):
 
 		# Draw outputs
 		painter.setFont(self.getFont(8))
-		for i, conn in enumerate(self.outputs):
-			cellIdx = i + 1 # skip header
-
+		for conn in self.outputs:
 			x = cellWidth - conn.drawOffset
-			y = (cellIdx * cellHeight) + (cellHeight // 2)
+			y = conn.relPixCoords[1]
 			if conn.isConnected or conn.text == "ENO":
 				painter.setPen(self._connPen)
 			else:
@@ -244,7 +240,7 @@ class FupElem_MOVE(FupElem):
 					 x, y)
 
 			x = 0
-			y = (cellIdx * cellHeight)
+			y = conn.relPixCoords[1] - (cellHeight // 2)
 			painter.drawText(x, y,
 					 elemWidth - xpad - 2, cellHeight,
 					 Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,

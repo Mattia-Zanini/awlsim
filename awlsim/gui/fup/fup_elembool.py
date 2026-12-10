@@ -268,17 +268,13 @@ class FupElem_BOOLEAN(FupElem):
 		painter.setBrush(self._bgSelBrush if selected
 				 else self._bgBrush)
 		painter.setFont(self.getFont(8))
-		for i, conn in enumerate(self.inputs):
-			cellIdx = i
-			if self.WITH_BODY_OPERATOR:
-				cellIdx += 1
-
+		for conn in self.inputs:
 			connPen = self._connPen\
 				if (conn.isConnected or conn.text in self.OPTIONAL_CONNS)\
 				else self._connOpenPen
 
 			x = conn.drawOffset
-			y = (cellIdx * cellHeight) + (cellHeight // 2)
+			y = conn.relPixCoords[1]
 			painter.setPen(connPen)
 			painter.drawLine(x, y, xpad, y)
 			if conn.inverted:
@@ -290,7 +286,7 @@ class FupElem_BOOLEAN(FupElem):
 			if conn.text and conn.text not in self.BLANK_CONNS:
 				painter.setPen(connPen)
 				x = xpad + 2
-				y = (cellIdx * cellHeight)
+				y = conn.relPixCoords[1] - (cellHeight // 2)
 				painter.drawText(x, y,
 						 elemWidth - xpad - 2, cellHeight,
 						 Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
@@ -306,7 +302,7 @@ class FupElem_BOOLEAN(FupElem):
 				else self._connOpenPen
 
 			x = cellWidth - conn.drawOffset
-			y = (self.height - 1) * cellHeight + (cellHeight // 2)
+			y = conn.relPixCoords[1]
 			painter.setPen(connPen)
 			painter.setBrush(self._bgSelBrush if selected
 					 else self._bgBrush)

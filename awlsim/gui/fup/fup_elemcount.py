@@ -195,7 +195,6 @@ class FupElem_CUD(FupElem_ConnRowsWithHeader):
 		cellHeight = grid.cellPixHeight
 		xpad, ypad = self._xpadding, self._ypadding
 		height = self.height
-		headerHeight = self.headerHeight
 		elemHeight = cellHeight * height
 		elemWidth = cellWidth
 		selected = self.selected
@@ -224,11 +223,9 @@ class FupElem_CUD(FupElem_ConnRowsWithHeader):
 
 		# Draw inputs
 		painter.setFont(self.getFont(8))
-		for i, conn in enumerate(self.inputs):
-			cellIdx = i + headerHeight # skip header
-
+		for conn in self.inputs:
 			x = conn.drawOffset
-			y = (cellIdx * cellHeight) + (cellHeight // 2)
+			y = conn.relPixCoords[1]
 			if (conn.text in {"CU", "CD"}) and connDrawOpen:
 				painter.setPen(self._connOpenPen)
 			else:
@@ -236,7 +233,7 @@ class FupElem_CUD(FupElem_ConnRowsWithHeader):
 			painter.drawLine(x, y, xpad, y)
 
 			x = xpad + 2
-			y = (cellIdx * cellHeight)
+			y = conn.relPixCoords[1] - (cellHeight // 2)
 			painter.drawText(x, y,
 					 elemWidth, cellHeight,
 					 Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
@@ -244,21 +241,19 @@ class FupElem_CUD(FupElem_ConnRowsWithHeader):
 
 		# Draw outputs
 		painter.setFont(self.getFont(8))
-		cellIdx = height - 1
 		for conn in reversed(self.outputs):
 			x = cellWidth - conn.drawOffset
-			y = (cellIdx * cellHeight) + (cellHeight // 2)
+			y = conn.relPixCoords[1]
 			painter.setPen(self._connPen)
 			painter.drawLine(cellWidth - xpad, y,
 					 x, y)
 
 			x = 0
-			y = (cellIdx * cellHeight)
+			y = conn.relPixCoords[1] - (cellHeight // 2)
 			painter.drawText(x, y,
 					 elemWidth - xpad - 2, cellHeight,
 					 Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
 					 conn.text)
-			cellIdx -= 1
 
 		if self.WITH_TITLE:
 			# Draw element descriptor text

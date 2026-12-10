@@ -193,15 +193,13 @@ class FupElem_CMP(FupElem_ConnRows):
 		painter.setBrush(self._bgSelBrush if selected
 				 else self._bgBrush)
 		painter.setFont(self.getFont(8))
-		for i, conn in enumerate(self.inputs):
-			cellIdx = i
-
+		for conn in self.inputs:
 			connPen = self._connPen\
 				if (conn.isConnected or conn.text in self.OPTIONAL_CONNS)\
 				else self._connOpenPen
 
 			x = conn.drawOffset
-			y = (cellIdx * cellHeight) + (cellHeight // 2)
+			y = conn.relPixCoords[1]
 			painter.setPen(connPen)
 			painter.drawLine(x, y, xpad, y)
 
@@ -209,7 +207,7 @@ class FupElem_CMP(FupElem_ConnRows):
 			   not any(conn.text.startswith(b) for b in self.BLANK_CONNS):
 				painter.setPen(connPen)
 				x = xpad + 2
-				y = (cellIdx * cellHeight)
+				y = conn.relPixCoords[1] - (cellHeight // 2)
 				painter.drawText(x, y,
 						 elemWidth - xpad - 2, cellHeight,
 						 Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
@@ -217,15 +215,13 @@ class FupElem_CMP(FupElem_ConnRows):
 
 		# Draw outputs
 		painter.setFont(self.getFont(8))
-		for i, conn in enumerate(self.outputs):
-			cellIdx = self.height - len(self.outputs) + i
-
+		for conn in self.outputs:
 			connPen = self._connPen\
 				if (conn.isConnected or conn.text in self.OPTIONAL_CONNS)\
 				else self._connOpenPen
 
 			x = cellWidth - conn.drawOffset
-			y = (cellIdx * cellHeight) + (cellHeight // 2)
+			y = conn.relPixCoords[1]
 			painter.setPen(connPen)
 			painter.setBrush(self._bgSelBrush if selected
 					 else self._bgBrush)
@@ -235,7 +231,7 @@ class FupElem_CMP(FupElem_ConnRows):
 			if conn.text and\
 			   not any(conn.text.startswith(b) for b in self.BLANK_CONNS):
 				x = 0
-				y = (cellIdx * cellHeight)
+				y = conn.relPixCoords[1] - (cellHeight // 2)
 				painter.drawText(x, y,
 						 elemWidth - xpad - 2, cellHeight,
 						 Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,

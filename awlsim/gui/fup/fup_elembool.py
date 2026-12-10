@@ -306,7 +306,7 @@ class FupElem_BOOLEAN(FupElem):
 				else self._connOpenPen
 
 			x = cellWidth - conn.drawOffset
-			y = elemHeight - (cellHeight // 2)
+			y = (self.height - 1) * cellHeight + (cellHeight // 2)
 			painter.setPen(connPen)
 			painter.setBrush(self._bgSelBrush if selected
 					 else self._bgBrush)

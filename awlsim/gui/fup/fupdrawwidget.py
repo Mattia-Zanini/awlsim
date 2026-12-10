@@ -348,6 +348,9 @@ class FupDrawWidget(QWidget):
 		self.__cellWidth = int(round(self.GRID_PIX_BASE[0] * self.__zoom))
 		self.__cellHeight = int(round(self.GRID_PIX_BASE[1] * self.__zoom))
 
+		# Wire routes are cached in pixels: re-route for the new cell size.
+		self.__grid.checkWireCollisions()
+
 		self.__handleGridResize(self.__grid.width, self.__grid.height)
 
 		if showZoomLevel and not self.__suppressZoomLevel:

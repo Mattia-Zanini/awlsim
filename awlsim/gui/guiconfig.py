@@ -58,8 +58,6 @@ class GuiConfigWidget(QWidget):
 
 		hbox = QHBoxLayout()
 		self.editFontLabel = QLabel(self)
-		self.editFontLabel.setFrameShape(QFrame.Shape.Panel)
-		self.editFontLabel.setFrameShadow(QFrame.Shadow.Sunken)
 		self.editFontLabel.setToolTip(
 			"Select the AWL/STL editor font.")
 		hbox.addWidget(self.editFontLabel)
@@ -77,10 +75,11 @@ class GuiConfigWidget(QWidget):
 		self.editFontButton.released.connect(self.__openEditFontDialog)
 
 	def __updateEditFontLabel(self):
+		# Show the selection as text only; do not render the label
+		# in the selected font.
 		self.editFontLabel.setText("Font: %s, %d pt" %\
 					   (self.__editFont.family(),
 					    self.__editFont.pointSize()))
-		self.editFontLabel.setFont(self.__editFont)
 
 	def __openEditFontDialog(self):
 		dlg = QFontDialog(self.__editFont, self)

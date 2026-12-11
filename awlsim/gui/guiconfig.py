@@ -58,7 +58,8 @@ class GuiConfigWidget(QWidget):
 
 		self.editAutoFormat = QCheckBox("Auto &format code on Enter", self)
 		self.editAutoFormat.setToolTip(
-			"Format the just finished AWL/STL line as you press Enter.\n"
+			"Format the AWL/STL line you just finished, both when pressing\n"
+			"Enter and when moving the cursor to another line.\n"
 			"The same formatting as the 'Format Code' context menu entry.")
 		self.editGroup.layout().addWidget(self.editAutoFormat)
 

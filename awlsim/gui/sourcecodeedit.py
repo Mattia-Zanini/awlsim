@@ -104,6 +104,7 @@ class SourceCodeEdit(QPlainTextEdit):
 		self.enableAutoIndent()
 		self.enablePasteIndent()
 		self.enableAutoFormat()
+		self.__autoFormatBlocked = False
 		self.__validateEn = True
 		self.__errLineNr = None
 		self.__errLineMsg = None
@@ -308,9 +309,19 @@ class SourceCodeEdit(QPlainTextEdit):
 			ev.accept()
 			return
 
-		QPlainTextEdit.keyPressEvent(self, ev)
+		isEnterKey = key in (Qt.Key.Key_Return, Qt.Key.Key_Enter)
+		# Do not auto-format while these edits are in progress: the
+		# cursor change they cause is not the user leaving a line.
+		blockFormat = isEnterKey or\
+			      ev.matches(QKeySequence.StandardKey.Undo) or\
+			      ev.matches(QKeySequence.StandardKey.Redo)
+		self.__autoFormatBlocked = blockFormat
+		try:
+			QPlainTextEdit.keyPressEvent(self, ev)
+		finally:
+			self.__autoFormatBlocked = False
 
-		if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+		if isEnterKey:
 			self.__autoIndentHandleNewline()
 			if self.__autoFormatEn:
 				self.__formatPreviousLine()
@@ -353,7 +364,11 @@ class SourceCodeEdit(QPlainTextEdit):
 	def pasteText(self, text):
 		if self.__autoIndentEn:
 			text = self.__makeSeamlessIndent(text)
-		self.insertPlainText(text)
+		self.__autoFormatBlocked = True
+		try:
+			self.insertPlainText(text)
+		finally:
+			self.__autoFormatBlocked = False
 
 	def insertFromMimeData(self, mimeData):
 		if mimeData.hasText() and self.__pasteIndentEn:
@@ -361,12 +376,22 @@ class SourceCodeEdit(QPlainTextEdit):
 			newText = self.__makeSeamlessIndent(mimeData.text())
 			mimeData = QMimeData()
 			mimeData.setText(newText)
-		QPlainTextEdit.insertFromMimeData(self, mimeData)
+		self.__autoFormatBlocked = True
+		try:
+			QPlainTextEdit.insertFromMimeData(self, mimeData)
+		finally:
+			self.__autoFormatBlocked = False
 
 	def __handleCursorChange(self):
 		cursor = self.textCursor()
 		columnNr = cursor.columnNumber()
 		lineNr = cursor.blockNumber()
+
+		if lineNr != self.__prevLineNr and\
+		   self.__autoFormatEn and\
+		   not self.__autoFormatBlocked:
+			# The user left a line: format it, like on Enter.
+			self.__formatLine(self.__prevLineNr)
 
 		if columnNr != self.__prevColumnNr:
 			self.__columnChange = True
@@ -388,7 +413,11 @@ class SourceCodeEdit(QPlainTextEdit):
 	def setPlainText(self, text):
 		self.__errLineNr = None
 		self.__errLineMsg = None
-		QPlainTextEdit.setPlainText(self, text)
+		self.__autoFormatBlocked = True
+		try:
+			QPlainTextEdit.setPlainText(self, text)
+		finally:
+			self.__autoFormatBlocked = False
 		self.__validate()
 
 	@staticmethod
@@ -494,13 +523,18 @@ class SourceCodeEdit(QPlainTextEdit):
 		self.__createContextMenu().exec(ev.globalPos())
 
 	def __formatPreviousLine(self):
-		"""Format the line above the cursor, keeping the cursor in place.
+		"""Format the line above the cursor."""
+		block = self.textCursor().block().previous()
+		if block.isValid():
+			self.__formatLine(block.blockNumber())
+
+	def __formatLine(self, blockNr):
+		"""Format one document line, keeping the cursor in place.
 		The formatter never changes the line count.
 		"""
 		if self.isReadOnly():
 			return
-		cursor = self.textCursor()
-		block = cursor.block().previous()
+		block = self.document().findBlockByNumber(blockNr)
 		if not block.isValid():
 			return
 		line = block.text()
@@ -509,8 +543,8 @@ class SourceCodeEdit(QPlainTextEdit):
 			# shortcut: trailing whitespace on other lines is not
 			# stripped here; 'Format Code' still strips it.
 			return
-		# shortcut: rescans the text up to this line on every Enter;
-		# revisit if very large sources show typing lag.
+		# shortcut: rescans the text up to this line on every line
+		# change; revisit if very large sources show typing lag.
 		# The formatter is a line-by-line state machine, so formatting
 		# the text up to this line yields the formatted line as last line.
 		end = block.position() + len(line)
@@ -518,18 +552,24 @@ class SourceCodeEdit(QPlainTextEdit):
 		newLine = formatted.rsplit("\n", 1)[-1]
 		if newLine == line:
 			return
-		blockNr = cursor.blockNumber()
+		cursor = self.textCursor()
+		curBlockNr = cursor.blockNumber()
 		column = cursor.positionInBlock()
-		editCursor = QTextCursor(block)
-		editCursor.beginEditBlock()
-		editCursor.movePosition(QTextCursor.MoveOperation.EndOfBlock,
-					QTextCursor.MoveMode.KeepAnchor)
-		editCursor.insertText(newLine)
-		editCursor.endEditBlock()
-		cursor = QTextCursor(self.document().findBlockByNumber(blockNr))
-		cursor.setPosition(cursor.position() + column)
-		self.setTextCursor(cursor)
-		printVerbose("SourceCodeEdit: formatted previous line")
+		self.__autoFormatBlocked = True
+		try:
+			editCursor = QTextCursor(block)
+			editCursor.beginEditBlock()
+			editCursor.movePosition(QTextCursor.MoveOperation.EndOfBlock,
+						QTextCursor.MoveMode.KeepAnchor)
+			editCursor.insertText(newLine)
+			editCursor.endEditBlock()
+			cursor = QTextCursor(
+				self.document().findBlockByNumber(curBlockNr))
+			cursor.setPosition(cursor.position() + column)
+			self.setTextCursor(cursor)
+		finally:
+			self.__autoFormatBlocked = False
+		printVerbose("SourceCodeEdit: formatted line %d" % (blockNr + 1))
 
 	def __formatCode(self):
 		"""Reformat the whole source. This is a single undo step."""
@@ -542,13 +582,17 @@ class SourceCodeEdit(QPlainTextEdit):
 			return
 		pos = self.textCursor().position()
 		cursor = QTextCursor(self.document())
-		cursor.beginEditBlock()
-		cursor.select(QTextCursor.SelectionType.Document)
-		cursor.insertText(newText)
-		cursor.endEditBlock()
-		cursor = self.textCursor()
-		cursor.setPosition(min(pos, len(newText)))
-		self.setTextCursor(cursor)
+		self.__autoFormatBlocked = True
+		try:
+			cursor.beginEditBlock()
+			cursor.select(QTextCursor.SelectionType.Document)
+			cursor.insertText(newText)
+			cursor.endEditBlock()
+			cursor = self.textCursor()
+			cursor.setPosition(min(pos, len(newText)))
+			self.setTextCursor(cursor)
+		finally:
+			self.__autoFormatBlocked = False
 		printVerbose("SourceCodeEdit: formatted code")
 
 	def __findText(self, replace=False):

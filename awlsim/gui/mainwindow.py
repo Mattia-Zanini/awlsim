@@ -316,9 +316,17 @@ class MainWidget(QWidget):
 					self.getCpuWidget().stateMdi.loadFromCpuStateViewSettings(viewSettings)
 				lastActiveIdent = guiSettings.getLastActiveSourceIdent()
 				if lastActiveIdent:
-					for source in self.getProject().getAwlSources():
+					sources = self.getProject().getAwlSources()
+					baseIndex = self.projectTreeModel.idToIndex(
+						self.projectTreeModel.INDEXID_SRCS_AWL)
+					for i, source in enumerate(sources):
 						if source.identHashStr == lastActiveIdent:
-							self.editMdiArea.newWin_AWL(source)
+							# Open via the tree, so the window is
+							# registered and can be closed or updated
+							# like any other editor window.
+							self.projectTreeModel.entryActivate(
+								self.projectTreeModel.index(
+									i, 0, baseIndex))
 							break
 			except AwlSimError as e:
 				printError("Failed to load project file '%s': %s" % (

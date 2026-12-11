@@ -56,6 +56,12 @@ class GuiConfigWidget(QWidget):
 			"The verification completely runs in the background.")
 		self.editGroup.layout().addWidget(self.editValidate)
 
+		self.editAutoFormat = QCheckBox("Auto &format code on Enter", self)
+		self.editAutoFormat.setToolTip(
+			"Format the just finished AWL/STL line as you press Enter.\n"
+			"The same formatting as the 'Format Code' context menu entry.")
+		self.editGroup.layout().addWidget(self.editAutoFormat)
+
 		hbox = QHBoxLayout()
 		self.editFontLabel = QLabel(self)
 		self.editFontLabel.setToolTip(
@@ -114,6 +120,11 @@ class GuiConfigWidget(QWidget):
 			Qt.CheckState.Unchecked
 		)
 
+		self.editAutoFormat.setCheckState(
+			Qt.CheckState.Checked if guiSettings.getEditorAutoFormatEn() else\
+			Qt.CheckState.Unchecked
+		)
+
 		fontStr = guiSettings.getEditorFont()
 		if fontStr:
 			self.__editFont.fromString(fontStr)
@@ -124,11 +135,13 @@ class GuiConfigWidget(QWidget):
 		autoIndentEn = self.editAutoIndent.checkState() == Qt.CheckState.Checked
 		pasteIndentEn = self.pasteIndent.checkState() == Qt.CheckState.Checked
 		validationEn = self.editValidate.checkState() == Qt.CheckState.Checked
+		autoFormatEn = self.editAutoFormat.checkState() == Qt.CheckState.Checked
 
 		guiSettings = project.getGuiSettings()
 		guiSettings.setEditorAutoIndentEn(autoIndentEn)
 		guiSettings.setEditorPasteIndentEn(pasteIndentEn)
 		guiSettings.setEditorValidationEn(validationEn)
+		guiSettings.setEditorAutoFormatEn(autoFormatEn)
 		guiSettings.setEditorFont(self.__editFont.toString())
 		saveGlobalGuiSettings(guiSettings, project)
 

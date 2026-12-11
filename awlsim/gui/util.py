@@ -184,7 +184,7 @@ def loadGlobalGuiSettings(guiSettings, project=None):
 	# Backward compatibility with the old flat gui-settings.json format.
 	if not gui and not cpu and any(k in data for k in
 		("editorAutoIndentEn", "editorPasteIndentEn",
-		 "editorValidationEn", "editorFont")):
+		 "editorValidationEn", "editorAutoFormatEn", "editorFont")):
 		gui = data
 	guiSettings.setEditorAutoIndentEn(
 		gui.get("editorAutoIndentEn",
@@ -195,6 +195,9 @@ def loadGlobalGuiSettings(guiSettings, project=None):
 	guiSettings.setEditorValidationEn(
 		gui.get("editorValidationEn",
 			guiSettings.getEditorValidationEn()))
+	guiSettings.setEditorAutoFormatEn(
+		gui.get("editorAutoFormatEn",
+			guiSettings.getEditorAutoFormatEn()))
 	if isinstance(gui.get("editorFont"), str):
 		guiSettings.setEditorFont(gui["editorFont"])
 	if project is not None:
@@ -209,6 +212,7 @@ def saveGlobalGuiSettings(guiSettings, project=None):
 			"editorAutoIndentEn": guiSettings.getEditorAutoIndentEn(),
 			"editorPasteIndentEn": guiSettings.getEditorPasteIndentEn(),
 			"editorValidationEn": guiSettings.getEditorValidationEn(),
+			"editorAutoFormatEn": guiSettings.getEditorAutoFormatEn(),
 			"editorFont": guiSettings.getEditorFont(),
 		},
 	}

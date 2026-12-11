@@ -486,6 +486,7 @@ class EditWidget(SourceCodeEdit):
 		self.enableAutoIndent(guiSettings.getEditorAutoIndentEn())
 		self.enablePasteIndent(guiSettings.getEditorPasteIndentEn())
 		self.enableValidation(guiSettings.getEditorValidationEn())
+		self.enableAutoFormat(guiSettings.getEditorAutoFormatEn())
 		font = getDefaultFixedFont()
 		fontString = guiSettings.getEditorFont()
 		if fontString:

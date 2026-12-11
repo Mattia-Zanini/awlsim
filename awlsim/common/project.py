@@ -145,11 +145,13 @@ class GuiSettingsFactory(XmlFactory):
 				autoIndent = tag.getAttrBool("autoindent", True)
 				pasteAutoIndent = tag.getAttrBool("paste_autoindent", True)
 				validation = tag.getAttrBool("validation", True)
+				autoFormat = tag.getAttrBool("autoformat", False)
 				font = tag.getAttr("font", "")
 				lastActiveSource = tag.getAttr("last_active_source", None)
 				guiSettings.setEditorAutoIndentEn(autoIndent)
 				guiSettings.setEditorPasteIndentEn(pasteAutoIndent)
 				guiSettings.setEditorValidationEn(validation)
+				guiSettings.setEditorAutoFormatEn(autoFormat)
 				if font:
 					guiSettings.setEditorFont(font)
 				if lastActiveSource is not None:
@@ -198,6 +200,7 @@ class GuiSettingsFactory(XmlFactory):
 			"autoindent"		: str(int(guiSettings.getEditorAutoIndentEn())),
 			"paste_autoindent"	: str(int(guiSettings.getEditorPasteIndentEn())),
 			"validation"		: str(int(guiSettings.getEditorValidationEn())),
+			"autoformat"		: str(int(guiSettings.getEditorAutoFormatEn())),
 			"font"			: str(guiSettings.getEditorFont()),
 			"last_active_source"	: str(guiSettings.getLastActiveSourceIdent() or ""),
 		}))
@@ -775,6 +778,7 @@ class GuiSettings(object):
 		     editorAutoIndentEn=True,
 		     editorPasteIndentEn=True,
 		     editorValidationEn=True,
+		     editorAutoFormatEn=False,
 		     editorFont="",
 		     cpuStateViewSettingsList=None,
 		     preDownloadValidationEn=True,
@@ -782,6 +786,7 @@ class GuiSettings(object):
 		self.setEditorAutoIndentEn(editorAutoIndentEn)
 		self.setEditorPasteIndentEn(editorPasteIndentEn)
 		self.setEditorValidationEn(editorValidationEn)
+		self.setEditorAutoFormatEn(editorAutoFormatEn)
 		self.setEditorFont(editorFont)
 		self.setCpuStateViewSettingsList(cpuStateViewSettingsList)
 		self.setPreDownloadValidationEn(preDownloadValidationEn)
@@ -804,6 +809,12 @@ class GuiSettings(object):
 
 	def getEditorValidationEn(self):
 		return self.editorValidationEn
+
+	def setEditorAutoFormatEn(self, editorAutoFormatEn):
+		self.editorAutoFormatEn = bool(editorAutoFormatEn)
+
+	def getEditorAutoFormatEn(self):
+		return self.editorAutoFormatEn
 
 	def setEditorFont(self, editorFont):
 		self.editorFont = editorFont
